@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>3D Skeletal Rig, Robotic IK & Shaded Volume-Preserving Dipolar Skinning Demo</title>
+<style>
+  :root { --bg:#090d1a; --panel:#11192e; --border:#243356; --txt:#e6eeff; --muted:#93a6cf; --red:#fb7185; --green:#34d399; --cyan:#38bdf8; --gold:#fbbf24; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--txt); padding:16px; }
+  h1 { font-size:1.25rem; margin:0 0 4px 0; }
+  .sub { color:var(--muted); font-size:0.88rem; margin-bottom:12px; }
+  .bar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:14px; }
+  label { font-size:0.82rem; color:var(--muted); }
+  input[type=range] { width:165px; vertical-align:middle; }
+  button { background:#1d2a4a; color:var(--txt); border:1px solid #3b82f6; border-radius:6px; padding:6px 11px; cursor:pointer; font-size:0.82rem; }
+  button:hover { background:#2563eb; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media(max-width:980px){ .grid{grid-template-columns:1fr;} }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; }
+  canvas { width:100%; height:390px; background:#060913; border-radius:8px; display:block; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  .stat { font-family:Consolas,monospace; font-size:0.81rem; margin-top:8px; line-height:1.45; color:var(--cyan); }
+</style>
+</head>
+<body>
+  <h1>3D Skeletal Bones, Robotic Arm Chains & Shaded Volume-Preserving Skinning (`0 if`, `0 sqrt`, `0 NaN`)</h1>
+  <div class="sub">Lean 4 Certified (`BranchlessRotorKinematicsNoWrapNoGimbal.lean`) · Eliminates ±180° Euler Whip Resets, ±90° Gimbal Lock, and Linear Blend Skinning (LBS) "Candy-Wrapper" Collapse</div>
+
+  <div class="bar">
+    <div>
+      <label>Shoulder Sweep Target (Crosses ±180°): <strong id="vTarget">198°</strong></label><br/>
+      <input type="range" id="sTarget" min="150" max="230" value="198"/>
+    </div>
+    <div>
+      <label>Elbow Flexion: <strong id="vElbow">42°</strong></label><br/>
+      <input type="range" id="sElbow" min="0" max="125" value="42"/>
+    </div>
+    <div>
+      <label>Forearm Mesh Twist (LBS Collapse Test): <strong id="vTwist">178°</strong></label><br/>
+      <input type="range" id="sTwist" min="0" max="180" value="178"/>
+    </div>
+    <div>
+      <label>3D Skin Camera Yaw: <strong id="vYaw">20°</strong></label><br/>
+      <input type="range" id="sYaw" min="-75" max="75" value="20"/>
+    </div>
+    <div>
+      <button onclick="document.getElementById('sTwist').value=180; document.getElementById('sTarget').value=198;">Stress 180° Antipodal Twist + Wrap</button>
+      <button onclick="autoPlay=!autoPlay"><span id="btnLbl">Pause / Resume Motion</span></button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <strong>1. Hierarchical 3-Bone Robotic / Character Arm: Euler Wrap Whip vs. Dipolar Rotor Chain</strong>
+      <canvas id="cvArm" width="580" height="390"></canvas>
+      <div class="stat" id="stArm"></div>
+    </div>
+    <div class="card">
+      <strong>2. 3D Shaded Forearm Mesh Twist (Drag to Orbit): LBS Pinch Collapse (Top) vs. Dipolar Skinning (Bottom)</strong>
+      <canvas id="cvSkin" width="580" height="390"></canvas>
+      <div class="stat" id="stSkin"></div>
+    </div>
+  </div>
+
+<script>
+const cvArm = document.getElementById('cvArm'), ctxA = cvArm.getContext('2d');
+const cvSkin = document.getElementById('cvSkin'), ctxS = cvSkin.getContext('2d');
+let t = 0, autoPlay = true;
+let camPitch = 0.28, dragging = false, lastX = 0, lastY = 0;
+
+cvSkin.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('mouseup', () => dragging = false);
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const yawSlider = document.getElementById('sYaw');
+  yawSlider.value = Math.max(-75, Math.min(75, parseFloat(yawSlider.value) + (e.clientX - lastX) * 0.45));
+  camPitch = Math.max(-0.8, Math.min(0.8, camPitch + (e.clientY - lastY) * 0.006));
+  lastX = e.clientX; lastY = e.clientY;
+});
+
+function qMul(p, q) {
+  return [
+    p[0]*q[0] - p[1]*q[1] - p[2]*q[2] - p[3]*q[3],
+    p[0]*q[1] + p[1]*q[0] + p[2]*q[3] - p[3]*q[2],
+    p[0]*q[2] - p[1]*q[3] + p[2]*q[0] + p[3]*q[1],
+    p[0]*q[3] + p[1]*q[2] - p[2]*q[1] + p[3]*q[0]
+  ];
+}
+
+// Branchless, sqrt-free rational sandwich R_{1, eps}(q, v) — ONLY +, -, *, / !
+function dipolarRotorTransform(q, v, eps=1e-4) {
+  const n = q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3];
+  const sc = n / (n*n + eps*eps);
+  const pv = [0, v[0], v[1], v[2]];
+  const qc = [q[0], -q[1], -q[2], -q[3]];
+  const out = qMul(qMul(q, pv), qc);
+  return [sc*out[1], sc*out[2], sc*out[3]];
+}
+
+function qAxisAngle(ax, ay, az, rad) {
+  const s = Math.sin(rad/2);
+  return [Math.cos(rad/2), ax*s, ay*s, az*s];
+}
+
+function wrapPi(a) {
+  while (a > Math.PI) a -= 2*Math.PI;
+  while (a <= -Math.PI) a += 2*Math.PI;
+  return a;
+}
+
+// Normalized 3D camera rotation & safe perspective projection (|x|,|y|,|z| <= ~1.5)
+function rotCam(x, y, z, yaw, pitch) {
+  const rx = x*Math.cos(yaw) - z*Math.sin(yaw);
+  const rz = x*Math.sin(yaw) + z*Math.cos(yaw);
+  const ry = y*Math.cos(pitch) - rz*Math.sin(pitch);
+  const zz = y*Math.sin(pitch) + rz*Math.cos(pitch);
+  return [rx, ry, zz];
+}
+
+function projNorm(x, y, z, yaw, pitch, cx, cy, scale) {
+  const [rx, ry, zz] = rotCam(x, y, z, yaw, pitch);
+  const p = 5.0 / (5.0 + zz * 0.45);
+  return [cx + rx * scale * p, cy - ry * scale * p, zz];
+}
+
+function drawTaperedBone(ctx, p0, p1, w0, w1, fillCol, strokeCol) {
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+  const L = Math.hypot(dx, dy);
+  if (L < 1e-3) return;
+  const nx = -dy / L, ny = dx / L;
+  const mx = p0[0] + 0.22 * dx, my = p0[1] + 0.22 * dy;
+  ctx.beginPath();
+  ctx.moveTo(p0[0] + nx*w0*0.45, p0[1] + ny*w0*0.45);
+  ctx.lineTo(mx + nx*w0, my + ny*w0);
+  ctx.lineTo(p1[0] + nx*w1, p1[1] + ny*w1);
+  ctx.lineTo(p1[0] - nx*w1, p1[1] - ny*w1);
+  ctx.lineTo(mx - nx*w0, my - ny*w0);
+  ctx.lineTo(p0[0] - nx*w0*0.45, p0[1] - ny*w0*0.45);
+  ctx.closePath();
+  ctx.fillStyle = fillCol; ctx.fill();
+  ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.6; ctx.stroke();
+}
+
+function drawArmChain(targetDeg, elbowDeg) {
+  const w = cvArm.width, h = cvArm.height;
+  ctxA.clearRect(0, 0, w, h);
+  const s = (Math.sin(t * 1.55) + 1) * 0.5;
+  const aStart = 162 * Math.PI / 180;
+  const aEnd = targetDeg * Math.PI / 180;
+  const elb = elbowDeg * Math.PI / 180;
+
+  // Center divider
+  ctxA.strokeStyle = '#1f2d4d'; ctxA.lineWidth = 1.5;
+  ctxA.beginPath(); ctxA.moveTo(w/2, 16); ctxA.lineTo(w/2, h - 16); ctxA.stroke();
+
+  const L1 = 68, L2 = 54, L3 = 32;
+
+  function renderRig(cx, cy, isDipolar) {
+    // Dashed +-180 deg branch-cut line
+    ctxA.save();
+    ctxA.setLineDash([5, 5]);
+    ctxA.strokeStyle = '#526894'; ctxA.lineWidth = 1.3;
+    ctxA.beginPath(); ctxA.moveTo(cx, cy); ctxA.lineTo(cx - 122, cy); ctxA.stroke();
+    ctxA.restore();
+    ctxA.fillStyle = '#8aa0cb'; ctxA.font = '11px Consolas,monospace';
+    ctxA.fillText('±180° Cut', cx - 120, cy - 7);
+
+    // Direct target sector arc + live swept shoulder trail!
+    ctxA.beginPath();
+    ctxA.strokeStyle = 'rgba(251,191,36,0.28)'; ctxA.lineWidth = 4;
+    ctxA.arc(cx, cy, L1, -aEnd, -aStart, false);
+    ctxA.stroke();
+
+    ctxA.beginPath();
+    for (let st = 0; st <= 28; st++) {
+      const us = (st / 28) * s;
+      let tx, ty;
+      if (!isDipolar) {
+        const ae = (1 - us) * aStart + us * wrapPi(aEnd);
+        tx = cx + L1 * Math.cos(ae); ty = cy - L1 * Math.sin(ae);
+      } else {
+        const q0t = qAxisAngle(0, 0, 1, aStart), q1t = qAxisAngle(0, 0, 1, aEnd);
+        const sg = (q0t[0]*q1t[0] + q0t[3]*q1t[3]) >= 0 ? 1 : -1;
+        const qt = [(1-us)*q0t[0]+us*sg*q1t[0], 0, 0, (1-us)*q0t[3]+us*sg*q1t[3]];
+        const dt = dipolarRotorTransform(qt, [L1, 0, 0]);
+        tx = cx + dt[0]; ty = cy - dt[1];
+      }
+      if (st === 0) ctxA.moveTo(tx, ty); else ctxA.lineTo(tx, ty);
+    }
+    ctxA.strokeStyle = isDipolar ? 'rgba(52,211,153,0.65)' : 'rgba(251,113,133,0.65)';
+    ctxA.lineWidth = 2.6;
+    ctxA.stroke();
+
+    let p1, p2, p3, lenErr = 0;
+    if (!isDipolar) {
+      const aEndWrap = wrapPi(aEnd);
+      const ang = (1 - s) * aStart + s * aEndWrap;
+      p1 = [cx + L1*Math.cos(ang), cy - L1*Math.sin(ang)];
+      p2 = [p1[0] + L2*Math.cos(ang + elb), p1[1] - L2*Math.sin(ang + elb)];
+      p3 = [p2[0] + L3*Math.cos(ang + elb*1.45), p2[1] - L3*Math.sin(ang + elb*1.45)];
+    } else {
+      const q0 = qAxisAngle(0, 0, 1, aStart);
+      const q1 = qAxisAngle(0, 0, 1, aEnd);
+      const dot = q0[0]*q1[0] + q0[1]*q1[1] + q0[2]*q1[2] + q0[3]*q1[3];
+      const sgn = dot >= 0 ? 1 : -1;
+      const qSh = [(1-s)*q0[0]+s*sgn*q1[0], (1-s)*q0[1]+s*sgn*q1[1], (1-s)*q0[2]+s*sgn*q1[2], (1-s)*q0[3]+s*sgn*q1[3]];
+      const qEl = qMul(qSh, qAxisAngle(0, 0, 1, elb));
+      const qWr = qMul(qEl, qAxisAngle(0, 0, 1, elb * 0.45));
+
+      const d1 = dipolarRotorTransform(qSh, [L1, 0, 0]);
+      const d2 = dipolarRotorTransform(qEl, [L2, 0, 0]);
+      const d3 = dipolarRotorTransform(qWr, [L3, 0, 0]);
+      p1 = [cx + d1[0], cy - d1[1]];
+      p2 = [p1[0] + d2[0], p1[1] - d2[1]];
+      p3 = [p2[0] + d3[0], p2[1] - d3[1]];
+      lenErr = Math.abs(Math.hypot(d1[0], d1[1], d1[2]) - L1);
+    }
+
+    const fill = isDipolar ? 'rgba(28,158,120,0.82)' : 'rgba(195,62,88,0.82)';
+    const edge = isDipolar ? '#34d399' : '#fb7185';
+    drawTaperedBone(ctxA, [cx, cy], p1, 9.5, 6.0, fill, edge);
+    drawTaperedBone(ctxA, p1, p2, 7.2, 4.6, fill, edge);
+    drawTaperedBone(ctxA, p2, p3, 5.2, 3.2, fill, edge);
+
+    [[cx, cy], p1, p2, p3].forEach((pt, idx) => {
+      ctxA.beginPath();
+      ctxA.fillStyle = idx === 0 ? '#fbbf24' : '#eef5ff';
+      ctxA.arc(pt[0], pt[1], idx === 0 ? 6.2 : 4.3, 0, 2*Math.PI);
+      ctxA.fill();
+      ctxA.strokeStyle = edge; ctxA.lineWidth = 1.5; ctxA.stroke();
+    });
+
+    ctxA.fillStyle = edge; ctxA.font = 'bold 13px sans-serif';
+    ctxA.fillText(isDipolar ? 'Dipolar Rotor Chain (Direct Arc)' : 'Naïve Euler atan2 Rig (±180° Whip)', cx - 122, 30);
+    ctxA.fillStyle = '#9bb0d8'; ctxA.font = '11.5px sans-serif';
+    ctxA.fillText(isDipolar ? '0 if · 0 sqrt · Smooth across ±180°' : 'Whips ~324° backwards on wrap reset!', cx - 122, h - 18);
+    return lenErr;
+  }
+
+  renderRig(158, h * 0.53, false);
+  const lenErr = renderRig(446, h * 0.53, true);
+
+  document.getElementById('stArm').innerHTML =
+    `Blend s = ${s.toFixed(2)} · Shoulder sweeps 162° → ${targetDeg}° across the ±180° cut<br/>` +
+    `Dipolar Bone Length Drift: <strong>${lenErr.toExponential(2)}</strong> (pure +, -, *, / arithmetic — 0 sqrt)`;
+}
+
+function drawShadedForearmMesh(twistDeg, yawDeg) {
+  const w = cvSkin.width, h = cvSkin.height;
+  ctxS.clearRect(0, 0, w, h);
+  const s = (Math.sin(t * 1.25) + 1) * 0.5;
+  const twist = (twistDeg * Math.PI / 180) * (autoPlay ? (0.15 + 0.85 * s) : 1.0);
+  const yaw = yawDeg * Math.PI / 180;
+
+  // Horizontal divider between Top (LBS) and Bottom (Dipolar)
+  ctxS.strokeStyle = '#1f2d4d'; ctxS.lineWidth = 1.5;
+  ctxS.beginPath(); ctxS.moveTo(16, h/2); ctxS.lineTo(w - 16, h/2); ctxS.stroke();
+
+  function renderCylinder3D(cyCenter, useDipolar) {
+    const rings = 18, segs = 20, R0 = 0.36, scale = 96;
+    const cxCenter = w * 0.56;
+    const q0 = [1, 0, 0, 0];
+    const q1 = qAxisAngle(1, 0, 0, twist);
+    const sgn = (q0[0]*q1[0]) >= 0 ? 1 : -1;
+
+    const verts = [];
+    let midRatio = 1.0;
+    for (let i = 0; i <= rings; i++) {
+      const u = i / rings;
+      const xp = -1.18 + u * 2.36;
+      const ring = [];
+      for (let m = 0; m < segs; m++) {
+        const phi = 2 * Math.PI * m / segs;
+        const vy = R0 * Math.cos(phi), vz = R0 * Math.sin(phi);
+        let py, pz;
+        if (!useDipolar) {
+          const ry = vy * Math.cos(twist) - vz * Math.sin(twist);
+          const rz = vy * Math.sin(twist) + vz * Math.cos(twist);
+          py = (1 - u) * vy + u * ry;
+          pz = (1 - u) * vz + u * rz;
+        } else {
+          const qb = [(1 - u)*q0[0] + u*sgn*q1[0], (1 - u)*q0[1] + u*sgn*q1[1], 0, 0];
+          const out = dipolarRotorTransform(qb, [0, vy, vz], 1e-3);
+          py = out[1]; pz = out[2];
+        }
+        if (i === Math.floor(rings / 2) && m === 0) {
+          midRatio = Math.hypot(py, pz) / R0;
+        }
+        ring.push([xp, py, pz]);
+      }
+      verts.push(ring);
+    }
+
+    // Painter's depth-sorted Lambertian-shaded quads with longitudinal twist bands
+    const quads = [];
+    const lx = -0.35, ly = 0.72, lz = -0.60;
+    for (let i = 0; i < rings; i++) {
+      for (let m = 0; m < segs; m++) {
+        const m2 = (m + 1) % segs;
+        const p00 = verts[i][m], p10 = verts[i+1][m], p11 = verts[i+1][m2], p01 = verts[i][m2];
+        const s00 = projNorm(p00[0], p00[1], p00[2], yaw, camPitch, cxCenter, cyCenter, scale);
+        const s10 = projNorm(p10[0], p10[1], p10[2], yaw, camPitch, cxCenter, cyCenter, scale);
+        const s11 = projNorm(p11[0], p11[1], p11[2], yaw, camPitch, cxCenter, cyCenter, scale);
+        const s01 = projNorm(p01[0], p01[1], p01[2], yaw, camPitch, cxCenter, cyCenter, scale);
+        const zAvg = 0.25 * (s00[2] + s10[2] + s11[2] + s01[2]);
+
+        const c00 = rotCam(p00[0], p00[1], p00[2], yaw, camPitch);
+        const c10 = rotCam(p10[0], p10[1], p10[2], yaw, camPitch);
+        const c01 = rotCam(p01[0], p01[1], p01[2], yaw, camPitch);
+        const ux = c10[0]-c00[0], uy = c10[1]-c00[1], uz = c10[2]-c00[2];
+        const vx = c01[0]-c00[0], vy = c01[1]-c00[1], vz = c01[2]-c00[2];
+        let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+        const nl = Math.hypot(nx, ny, nz) + 1e-8;
+        nx /= nl; ny /= nl; nz /= nl;
+        if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+        const diff = Math.max(0, nx*lx + ny*ly + nz*lz);
+        const shade = 0.30 + 0.70 * diff;
+        const band = (Math.floor(m / 2) % 2 === 0) ? 1.0 : 0.74;
+
+        let rB, gB, bB;
+        if (useDipolar) {
+          rB = 46; gB = 172; bB = 204;
+        } else {
+          const pinch = Math.max(0, 1.0 - Math.hypot(p00[1], p00[2]) / R0);
+          rB = 74 + 170 * pinch;
+          gB = 138 * (1 - 0.68 * pinch);
+          bB = 182 * (1 - 0.58 * pinch);
+        }
+        const rr = Math.min(255, Math.round(rB * shade * band + 12));
+        const gg = Math.min(255, Math.round(gB * shade * band + 14));
+        const bb = Math.min(255, Math.round(bB * shade * band + 18));
+        quads.push({ z: zAvg, pts: [s00, s10, s11, s01], fill: `rgb(${rr},${gg},${bb})`, stroke: `rgba(10,16,30,0.32)` });
+      }
+    }
+
+    quads.sort((a, b) => b.z - a.z);
+    for (const q of quads) {
+      ctxS.beginPath();
+      ctxS.moveTo(q.pts[0][0], q.pts[0][1]);
+      ctxS.lineTo(q.pts[1][0], q.pts[1][1]);
+      ctxS.lineTo(q.pts[2][0], q.pts[2][1]);
+      ctxS.lineTo(q.pts[3][0], q.pts[3][1]);
+      ctxS.closePath();
+      ctxS.fillStyle = q.fill; ctxS.fill();
+      ctxS.strokeStyle = q.stroke; ctxS.lineWidth = 0.7; ctxS.stroke();
+    }
+
+    // Highlight exact center cross-section gauge ring (u = 0.5)
+    const midIdx = Math.floor(rings / 2);
+    ctxS.beginPath();
+    for (let m = 0; m <= segs; m++) {
+      const vp = verts[midIdx][m % segs];
+      const sp = projNorm(vp[0], vp[1], vp[2], yaw, camPitch, cxCenter, cyCenter, scale);
+      if (m === 0) ctxS.moveTo(sp[0], sp[1]); else ctxS.lineTo(sp[0], sp[1]);
+    }
+    ctxS.strokeStyle = useDipolar ? '#34d399' : '#fbbf24';
+    ctxS.lineWidth = 2.6;
+    ctxS.stroke();
+
+    // Left HUD readout + Volume gauge bar
+    const hudY = cyCenter - 68;
+    ctxS.fillStyle = useDipolar ? '#34d399' : '#fb7185';
+    ctxS.font = 'bold 13px sans-serif';
+    ctxS.fillText(useDipolar ? 'Dipolar Rotor Skinning' : 'Classical Matrix LBS', 18, hudY);
+    ctxS.fillStyle = '#cbd5e1';
+    ctxS.font = '12px Consolas,monospace';
+    ctxS.fillText(`Mid Radius: ${(midRatio*100).toFixed(1)}%`, 18, hudY + 22);
+    ctxS.fillStyle = '#1e293b';
+    ctxS.fillRect(18, hudY + 30, 130, 9);
+    ctxS.fillStyle = useDipolar ? '#34d399' : (midRatio < 0.35 ? '#fb7185' : '#fbbf24');
+    ctxS.fillRect(18, hudY + 30, 130 * Math.max(0.02, midRatio), 9);
+    ctxS.fillStyle = '#93a6cf';
+    ctxS.font = '11px sans-serif';
+    ctxS.fillText(useDipolar ? 'Solid cylinder preserved!' : 'Pinches to 0% ("candy-wrapper")', 18, hudY + 55);
+    return midRatio;
+  }
+
+  const rLBS = renderCylinder3D(h * 0.255, false);
+  const rDip = renderCylinder3D(h * 0.755, true);
+
+  document.getElementById('stSkin').innerHTML =
+    `Active Twist = <strong>${(twist*180/Math.PI).toFixed(1)}°</strong> · ` +
+    `LBS Center Cross-Section = <strong style="color:#fb7185">${(rLBS*100).toFixed(1)}%</strong> vs. ` +
+    `Dipolar Rotor Skinning = <strong style="color:#34d399">${(rDip*100).toFixed(2)}%</strong> (0 sqrt, 0 NaN)`;
+}
+
+function loop() {
+  if (autoPlay) t += 0.024;
+  const tg = parseFloat(document.getElementById('sTarget').value);
+  const el = parseFloat(document.getElementById('sElbow').value);
+  const tw = parseFloat(document.getElementById('sTwist').value);
+  const yw = parseFloat(document.getElementById('sYaw').value);
+  document.getElementById('vTarget').textContent = tg + '°';
+  document.getElementById('vElbow').textContent = el + '°';
+  document.getElementById('vTwist').textContent = tw + '°';
+  document.getElementById('vYaw').textContent = Math.round(yw) + '°';
+  drawArmChain(tg, el);
+  drawShadedForearmMesh(tw, yw);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

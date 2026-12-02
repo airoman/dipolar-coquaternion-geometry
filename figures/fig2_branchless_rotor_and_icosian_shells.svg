@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390">
+<rect width="100%" height="100%" fill="#0b1020"/>
+<text x="480" y="28" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="16.5" font-weight="bold" text-anchor="middle">Left: Branchless Rotor vs. ±180° Euler Wrap Reset · Right: Coquaternionic Stratification of 2I (120-Cell)</text>
+<rect x="24" y="48" width="445" height="320" rx="10" fill="#131b33" stroke="#24325c"/>
+<rect x="491" y="48" width="445" height="320" rx="10" fill="#131b33" stroke="#24325c"/>
+<text x="246" y="74" fill="#34d399" font-family="Segoe UI, sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Crossing ±180°: Naïve atan2 Lerp (Red) vs. Dipolar Rotor (Green)</text>
+<line x1="68" y1="315" x2="433" y2="315" stroke="#475569"/>
+<line x1="68" y1="110" x2="68" y2="315" stroke="#475569"/>
+<line x1="68" y1="212.5" x2="433" y2="212.5" stroke="#334155" stroke-dasharray="4,4"/>
+<text x="60" y="116" fill="#93a4cc" font-size="10" text-anchor="end">+180°</text>
+<text x="60" y="216.5" fill="#93a4cc" font-size="10" text-anchor="end">0°</text>
+<text x="60" y="315" fill="#93a4cc" font-size="10" text-anchor="end">−180°</text>
+<polyline points="68.0,118.5 75.3,122.3 82.6,126.1 89.9,129.8 97.2,133.6 104.5,137.3 111.8,141.1 119.1,144.8 126.4,148.6 133.7,152.4 141.0,156.1 148.3,159.9 155.6,163.6 162.9,167.4 170.2,171.2 177.5,174.9 184.8,178.7 192.1,182.4 199.4,186.2 206.7,189.9 214.0,193.7 221.3,197.5 228.6,201.2 235.9,205.0 243.2,208.7 250.5,212.5 257.8,216.3 265.1,220.0 272.4,223.8 279.7,227.5 287.0,231.3 294.3,235.1 301.6,238.8 308.9,242.6 316.2,246.3 323.5,250.1 330.8,253.8 338.1,257.6 345.4,261.4 352.7,265.1 360.0,268.9 367.3,272.6 374.6,276.4 381.9,280.1 389.2,283.9 396.5,287.7 403.8,291.4 411.1,295.2 418.4,298.9 425.7,302.7 433.0,306.5" fill="none" stroke="#fb7185" stroke-width="2.6"/>
+<polyline points="68.0,127.0 75.3,126.7 82.6,126.3 89.9,126.0 97.2,125.7 104.5,125.3 111.8,125.0 119.1,124.6 126.4,124.3 133.7,124.0 141.0,123.6 148.3,123.3 155.6,122.9 162.9,122.6 170.2,122.3 177.5,121.9 184.8,121.6 192.1,121.2 199.4,120.9 206.7,120.6 214.0,120.2 221.3,119.9 228.6,119.5 235.9,119.2 243.2,118.8 250.5,118.5 257.8,118.2 265.1,117.8 272.4,117.5 279.7,117.1 287.0,116.8 294.3,116.4 301.6,116.1 308.9,115.8 316.2,115.4 323.5,115.1 330.8,114.7 338.1,114.4 345.4,114.1 352.7,113.7 360.0,113.4 367.3,113.0 374.6,112.7 381.9,112.4 389.2,112.0 396.5,111.7 403.8,111.3 411.1,111.0 418.4,110.7 425.7,110.3 433.0,110.0" fill="none" stroke="#34d399" stroke-width="3.0"/>
+<text x="246" y="346" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11" text-anchor="middle">Ad_μ(−q,v) = Ad_μ(q,v) · 0 branches · 0 sqrt · 0 NaN</text>
+<text x="713" y="74" fill="#fbbf24" font-family="Segoe UI, sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Coquaternionic Norm N_{−1}(q) on Binary Icosahedral 2I (|2I| = 120)</text>
+<line x1="525" y1="106.0" x2="675" y2="106.0" stroke="#38bdf8" stroke-width="3.2"/>
+<circle cx="600" cy="106.0" r="4.5" fill="#38bdf8"/>
+<text x="688" y="110.0" fill="#38bdf8" font-family="Consolas, monospace" font-size="11" font-weight="bold">+1.000</text>
+<text x="688" y="123.0" fill="#93a4cc" font-family="Segoe UI, sans-serif" font-size="10">4 Axial Units (±1,0,0,0), (0,±1,0,0)</text>
+<line x1="525" y1="125.5" x2="675" y2="125.5" stroke="#34d399" stroke-width="3.2"/>
+<circle cx="600" cy="125.5" r="4.5" fill="#34d399"/>
+<text x="688" y="129.5" fill="#34d399" font-family="Consolas, monospace" font-size="11" font-weight="bold">+φ/2 = +0.809</text>
+<text x="688" y="142.5" fill="#93a4cc" font-family="Segoe UI, sans-serif" font-size="10">24 Golden Icosians (cos 36° shell)</text>
+<line x1="525" y1="176.5" x2="675" y2="176.5" stroke="#a78bfa" stroke-width="3.2"/>
+<circle cx="600" cy="176.5" r="4.5" fill="#a78bfa"/>
+<text x="688" y="180.5" fill="#a78bfa" font-family="Consolas, monospace" font-size="11" font-weight="bold">+φ⁻¹/2 = +0.309</text>
+<text x="688" y="193.5" fill="#93a4cc" font-family="Segoe UI, sans-serif" font-size="10">24 Golden Icosians (cos 72° shell)</text>
+<line x1="525" y1="208.0" x2="675" y2="208.0" stroke="#fbbf24" stroke-width="3.2"/>
+<circle cx="600" cy="208.0" r="4.5" fill="#fbbf24"/>
+<text x="688" y="212.0" fill="#fbbf24" font-family="Consolas, monospace" font-size="11" font-weight="bold">0.000 (T² Light-Cone)</text>
+<text x="688" y="225.0" fill="#93a4cc" font-family="Segoe UI, sans-serif" font-size="10">16 Hurwitz Units (±½, ±½, ±½, ±½) ∈ T²</text>
+<line x1="525" y1="239.5" x2="675" y2="239.5" stroke="#a78bfa" stroke-width="3.2"/>
+<circle cx="600" cy="239.5" r="4.5" fill="#a78bfa"/>
+<text x="688" y="243.5" fill="#a78bfa" font-family="Consolas, monospace" font-size="11" font-weight="bold">−φ⁻¹/2 = −0.309</text>
+<text x="688" y="256.5" fill="#93a4cc" font-family="Segoe UI, sans-serif" font-size="10">24 Golden Icosians (−cos 72° shell)</text>
+<line x1="525" y1="290.5" x2="675" y2="290.5" stroke="#34d399" stroke-width="3.2"/>
+<circle cx="600" cy="290.5" r="4.5" fill="#34d399"/>
+<text x="688" y="294.5" fill="#34d399" font-family="Consolas, monospace" font-size="11" font-weight="bold">−φ/2 = −0.809</text>
+<text x="688" y="307.5" fill="#93a4cc" font-family="Segoe UI, sans-serif" font-size="10">24 Golden Icosians (−cos 36° shell)</text>
+<line x1="525" y1="310.0" x2="675" y2="310.0" stroke="#38bdf8" stroke-width="3.2"/>
+<circle cx="600" cy="310.0" r="4.5" fill="#38bdf8"/>
+<text x="688" y="314.0" fill="#38bdf8" font-family="Consolas, monospace" font-size="11" font-weight="bold">−1.000</text>
+<text x="688" y="327.0" fill="#93a4cc" font-family="Segoe UI, sans-serif" font-size="10">4 Axial Units (0,0,±1,0), (0,0,0,±1)</text>
+<text x="713" y="350" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11" text-anchor="middle">4 + 24 + 24 + 16 + 24 + 24 + 4 = 120 Icosians (S³ / 2I)</text>
+</svg>

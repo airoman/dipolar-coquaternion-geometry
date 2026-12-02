@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 235" width="780" height="235">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="0.00" y="0.00" width="780.00" height="235.00" fill="#ffffff" />
+<rect x="42.00" y="28.00" width="320.00" height="165.00" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.90"/>
+<text x="202.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="9.2" font-weight="bold" fill="#0f172a" text-anchor="middle">(a) Exact N_{-1} Stratification of 120 Icosians (2I in S3)</text>
+<text x="202.00" y="217.00" font-family="Helvetica, Arial, sans-serif" font-size="8.2" font-weight="normal" fill="#334155" text-anchor="middle">Coquaternionic Norm Shell N_{-1}(q)</text>
+<text x="20.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="normal" fill="#475569" text-anchor="start">Count</text>
+<line x1="62.87" y1="28.00" x2="62.87" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="62.87" y1="193.00" x2="62.87" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="62.87" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">-1</text>
+<line x1="97.65" y1="28.00" x2="97.65" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="97.65" y1="193.00" x2="97.65" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="97.65" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">-phi/2</text>
+<line x1="132.43" y1="28.00" x2="132.43" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="132.43" y1="193.00" x2="132.43" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="132.43" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">-1/2</text>
+<line x1="167.22" y1="28.00" x2="167.22" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="167.22" y1="193.00" x2="167.22" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="167.22" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">-1/2phi</text>
+<line x1="202.00" y1="28.00" x2="202.00" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="202.00" y1="193.00" x2="202.00" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="202.00" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">0 (T2)</text>
+<line x1="236.78" y1="28.00" x2="236.78" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="236.78" y1="193.00" x2="236.78" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="236.78" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">+1/2phi</text>
+<line x1="271.57" y1="28.00" x2="271.57" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="271.57" y1="193.00" x2="271.57" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="271.57" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">+1/2</text>
+<line x1="306.35" y1="28.00" x2="306.35" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="306.35" y1="193.00" x2="306.35" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="306.35" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">+phi/2</text>
+<line x1="341.13" y1="28.00" x2="341.13" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="341.13" y1="193.00" x2="341.13" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="341.13" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">+1</text>
+<line x1="42.00" y1="193.00" x2="362.00" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="39.00" y1="193.00" x2="42.00" y2="193.00" stroke="#475569" stroke-width="0.80"/>
+<text x="37.00" y="196.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">0</text>
+<line x1="42.00" y1="151.75" x2="362.00" y2="151.75" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="39.00" y1="151.75" x2="42.00" y2="151.75" stroke="#475569" stroke-width="0.80"/>
+<text x="37.00" y="154.75" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">5</text>
+<line x1="42.00" y1="110.50" x2="362.00" y2="110.50" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="39.00" y1="110.50" x2="42.00" y2="110.50" stroke="#475569" stroke-width="0.80"/>
+<text x="37.00" y="113.50" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">10</text>
+<line x1="42.00" y1="69.25" x2="362.00" y2="69.25" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="39.00" y1="69.25" x2="42.00" y2="69.25" stroke="#475569" stroke-width="0.80"/>
+<text x="37.00" y="72.25" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">15</text>
+<line x1="42.00" y1="28.00" x2="362.00" y2="28.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="39.00" y1="28.00" x2="42.00" y2="28.00" stroke="#475569" stroke-width="0.80"/>
+<text x="37.00" y="31.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">20</text>
+<rect x="42.00" y="28.00" width="320.00" height="165.00" fill="none" stroke="#475569" stroke-width="0.90"/>
+<rect x="52.09" y="160.00" width="21.57" height="33.00" fill="#7c3aed" stroke="#1e293b" stroke-width="0.70"/>
+<text x="62.87" y="156.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">4</text>
+<rect x="86.87" y="61.00" width="21.57" height="132.00" fill="#2563eb" stroke="#1e293b" stroke-width="0.70"/>
+<text x="97.65" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">16</text>
+<rect x="121.65" y="61.00" width="21.57" height="132.00" fill="#0284c7" stroke="#1e293b" stroke-width="0.70"/>
+<text x="132.43" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">16</text>
+<rect x="156.43" y="61.00" width="21.57" height="132.00" fill="#0d9488" stroke="#1e293b" stroke-width="0.70"/>
+<text x="167.22" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">16</text>
+<rect x="191.22" y="61.00" width="21.57" height="132.00" fill="#dc2626" stroke="#1e293b" stroke-width="0.70"/>
+<text x="202.00" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">16</text>
+<rect x="226.00" y="61.00" width="21.57" height="132.00" fill="#0d9488" stroke="#1e293b" stroke-width="0.70"/>
+<text x="236.78" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">16</text>
+<rect x="260.78" y="61.00" width="21.57" height="132.00" fill="#0284c7" stroke="#1e293b" stroke-width="0.70"/>
+<text x="271.57" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">16</text>
+<rect x="295.57" y="61.00" width="21.57" height="132.00" fill="#2563eb" stroke="#1e293b" stroke-width="0.70"/>
+<text x="306.35" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">16</text>
+<rect x="330.35" y="160.00" width="21.57" height="33.00" fill="#7c3aed" stroke="#1e293b" stroke-width="0.70"/>
+<text x="341.13" y="156.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">4</text>
+<rect x="428.00" y="28.00" width="316.00" height="165.00" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.90"/>
+<text x="586.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="9.2" font-weight="bold" fill="#0f172a" text-anchor="middle">(b) Compiled C++17/OpenMP Throughput (100,000 Rigs)</text>
+<text x="586.00" y="217.00" font-family="Helvetica, Arial, sans-serif" font-size="8.2" font-weight="normal" fill="#334155" text-anchor="middle">Benchmark Workload (g++ -O3 -fopenmp)</text>
+<text x="406.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="normal" fill="#475569" text-anchor="start">M ops/s</text>
+<line x1="507.00" y1="28.00" x2="507.00" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="507.00" y1="193.00" x2="507.00" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="507.00" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">6.4M Pose Blends</text>
+<line x1="665.00" y1="28.00" x2="665.00" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="665.00" y1="193.00" x2="665.00" y2="196.00" stroke="#475569" stroke-width="0.80"/>
+<text x="665.00" y="205.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">2.0M 3D IK Joint Steps</text>
+<line x1="428.00" y1="193.00" x2="744.00" y2="193.00" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="425.00" y1="193.00" x2="428.00" y2="193.00" stroke="#475569" stroke-width="0.80"/>
+<text x="423.00" y="196.00" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">0</text>
+<line x1="428.00" y1="159.33" x2="744.00" y2="159.33" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="425.00" y1="159.33" x2="428.00" y2="159.33" stroke="#475569" stroke-width="0.80"/>
+<text x="423.00" y="162.33" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">500</text>
+<line x1="428.00" y1="125.65" x2="744.00" y2="125.65" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="425.00" y1="125.65" x2="428.00" y2="125.65" stroke="#475569" stroke-width="0.80"/>
+<text x="423.00" y="128.65" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">1000</text>
+<line x1="428.00" y1="91.98" x2="744.00" y2="91.98" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="425.00" y1="91.98" x2="428.00" y2="91.98" stroke="#475569" stroke-width="0.80"/>
+<text x="423.00" y="94.98" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">1500</text>
+<line x1="428.00" y1="58.31" x2="744.00" y2="58.31" stroke="#e2e8f0" stroke-width="0.60"/>
+<line x1="425.00" y1="58.31" x2="428.00" y2="58.31" stroke="#475569" stroke-width="0.80"/>
+<text x="423.00" y="61.31" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="end">2000</text>
+<rect x="428.00" y="28.00" width="316.00" height="165.00" fill="none" stroke="#475569" stroke-width="0.90"/>
+<rect x="462.00" y="170.98" width="42.00" height="22.02" fill="#94a3b8" stroke="#1e293b" stroke-width="0.80"/>
+<text x="483.00" y="165.98" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">327 M/s</text>
+<rect x="510.00" y="140.60" width="42.00" height="52.40" fill="#059669" stroke="#1e293b" stroke-width="0.80"/>
+<text x="531.00" y="135.60" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" fill="#065f46" text-anchor="middle">778 M/s (2.38x)</text>
+<rect x="620.00" y="155.56" width="42.00" height="37.44" fill="#94a3b8" stroke="#1e293b" stroke-width="0.80"/>
+<text x="641.00" y="150.56" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="normal" fill="#334155" text-anchor="middle">556 M/s</text>
+<rect x="668.00" y="53.46" width="42.00" height="139.54" fill="#059669" stroke="#1e293b" stroke-width="0.80"/>
+<text x="689.00" y="48.46" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" fill="#065f46" text-anchor="middle">2,072 M/s (3.73x)</text>
+<rect x="436.00" y="36.00" width="178.00" height="32.00" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.60"/>
+<rect x="442.00" y="42.00" width="10.00" height="7.00" fill="#94a3b8" stroke="#1e293b" stroke-width="0.50"/>
+<text x="456.00" y="48.00" font-family="Helvetica, Arial, sans-serif" font-size="7.0" font-weight="normal" fill="#0f172a" text-anchor="start">Classical Baseline (SLERP / Melax)</text>
+<rect x="442.00" y="54.00" width="10.00" height="7.00" fill="#059669" stroke="#1e293b" stroke-width="0.50"/>
+<text x="456.00" y="60.00" font-family="Helvetica, Arial, sans-serif" font-size="7.0" font-weight="bold" fill="#065f46" text-anchor="start">Dipolar Zero-Trig Rational (Ours)</text>
+</svg>

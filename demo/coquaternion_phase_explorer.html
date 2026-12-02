@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Phase-Modulated Coquaternion Explorer — H(μ) & Branchless Rotor Kinematics</title>
+<style>
+  :root { --bg: #0b1020; --panel: #131b33; --text: #e6ecff; --muted: #93a4cc; --cyan: #38bdf8; --gold: #fbbf24; --rose: #fb7185; --green: #34d399; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
+  h1 { font-size: 1.25rem; margin: 0 0 6px 0; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid #24325c; border-radius: 10px; padding: 14px; }
+  canvas { width: 100%; height: 340px; background: #070b17; border-radius: 8px; display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; background: var(--panel); padding: 12px 16px; border-radius: 10px; border: 1px solid #24325c; }
+  label { font-size: 0.88rem; color: var(--muted); }
+  input[type=range] { width: 220px; vertical-align: middle; }
+  button { background: #1e293b; color: var(--text); border: 1px solid #3b82f6; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
+  button:hover { background: #2563eb; }
+  .stat { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.83rem; color: var(--cyan); margin-top: 8px; line-height: 1.5; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Phase-Modulated Coquaternion Geometry ℍ(μ) & Branchless No-Wrap Rotor Explorer</h1>
+  <div class="sub">Lean 4 Verified (15 Modules, 0 sorry) · Continuous deformation ℍ (μ=+1, S³) ↔ ℍ₀ (μ=0, SE(2)) ↔ ℍ̃ (μ=−1, AdS₃ / SL(2,ℝ)) around the invariant Clifford Torus 𝕋²</div>
+
+  <div class="controls">
+    <div>
+      <label>Phase θ: <strong id="lblTheta">0°</strong> (μ = cos θ = <strong id="lblMu">+1.00</strong>)</label><br/>
+      <input type="range" id="sliderTheta" min="0" max="180" step="1" value="0" />
+    </div>
+    <div>
+      <button onclick="setTheta(0)">μ = +1 (ℍ Sphere S³)</button>
+      <button onclick="setTheta(90)">μ = 0 (ℍ₀ Cylinder SE(2))</button>
+      <button onclick="setTheta(180)">μ = −1 (ℍ̃ Hyperboloid AdS₃)</button>
+    </div>
+    <div>
+      <label>Target Angle Sweep (Crosses ±180°): <strong id="lblSweep">175° → 185°</strong></label><br/>
+      <input type="range" id="sliderAngle" min="0" max="360" step="1" value="180" />
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <strong>1. Parametric Hopf Fiber Surface h₁² + μ(h₂² + h₃²) = 1 & Invariant Clifford Torus (Gold)</strong>
+      <canvas id="cvHopf" width="560" height="340"></canvas>
+      <div class="stat" id="statHopf"></div>
+    </div>
+    <div class="card">
+      <strong>2. Crossing ±180°: Naïve Euler atan2 Wrap Glitch (Red) vs. Branchless Dipolar Rotor (Green)</strong>
+      <canvas id="cvRotor" width="560" height="340"></canvas>
+      <div class="stat" id="statRotor"></div>
+    </div>
+  </div>
+
+<script>
+const sliderTheta = document.getElementById('sliderTheta');
+const sliderAngle = document.getElementById('sliderAngle');
+const cvHopf = document.getElementById('cvHopf');
+const cvRotor = document.getElementById('cvRotor');
+const ctxH = cvHopf.getContext('2d');
+const ctxR = cvRotor.getContext('2d');
+let tAnim = 0;
+
+function setTheta(deg) { sliderTheta.value = deg; }
+
+function proj3D(x, y, z, w, h, scale) {
+  const ca = Math.cos(tAnim * 0.35), sa = Math.sin(tAnim * 0.35);
+  const rx = x * ca - z * sa;
+  const rz = x * sa + z * ca;
+  const tilt = 0.42;
+  const ry = y * Math.cos(tilt) - rz * Math.sin(tilt);
+  const zz = y * Math.sin(tilt) + rz * Math.cos(tilt);
+  const p = 4.2 / (4.2 + zz * 0.35);
+  return [w / 2 + rx * scale * p, h / 2 - ry * scale * p];
+}
+
+function drawHopfSurface(thetaDeg) {
+  const w = cvHopf.width, h = cvHopf.height;
+  ctxH.clearRect(0, 0, w, h);
+  const th = thetaDeg * Math.PI / 180;
+  const mu = Math.cos(th);
+  const cosSqHalf = Math.cos(th / 2) ** 2;
+
+  ctxH.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+  ctxH.lineWidth = 1.1;
+  // Draw latitude rings of x^2 + z^2 + mu * y^2 = 1 (visual slice of norm / Hopf surface)
+  for (let u = -1.15; u <= 1.15; u += 0.23) {
+    const rad2 = 1.0 - mu * u * u;
+    if (rad2 < 0.001) continue;
+    const rad = Math.sqrt(rad2);
+    ctxH.beginPath();
+    for (let k = 0; k <= 48; k++) {
+      const a = (2 * Math.PI * k) / 48;
+      const [px, py] = proj3D(rad * Math.cos(a), u, rad * Math.sin(a), w, h, 88);
+      if (k === 0) ctxH.moveTo(px, py); else ctxH.lineTo(px, py);
+    }
+    ctxH.stroke();
+  }
+
+  // Draw invariant Clifford Torus locus (Gold ring at equator y = 0, radius = 1)
+  ctxH.strokeStyle = '#fbbf24';
+  ctxH.lineWidth = 3.0;
+  ctxH.beginPath();
+  for (let k = 0; k <= 64; k++) {
+    const a = (2 * Math.PI * k) / 64;
+    const [px, py] = proj3D(Math.cos(a), 0, Math.sin(a), w, h, 88);
+    if (k === 0) ctxH.moveTo(px, py); else ctxH.lineTo(px, py);
+  }
+  ctxH.stroke();
+
+  let regime = mu > 0.02 ? "Elliptic Sphere (ℍ / Berger S³)" : (mu < -0.02 ? "Hyperbolic AdS₃ / Hyperboloid (ℍ̃)" : "Parabolic Cylinder SE(2) (ℍ₀, j²=k²=0)");
+  document.getElementById('statHopf').innerHTML =
+    `Regime: <strong style="color:#fbbf24">${regime}</strong><br/>` +
+    `j_μ² = k_μ² = ${(-mu).toFixed(3)} · Clifford Torus Hinge N_μ(𝕋²) = cos²(θ/2) = <strong>${cosSqHalf.toFixed(4)}</strong>`;
+}
+
+function wrapPi(a) {
+  while (a > Math.PI) a -= 2 * Math.PI;
+  while (a <= -Math.PI) a += 2 * Math.PI;
+  return a;
+}
+
+function drawRotorComparison(centerDeg) {
+  const w = cvRotor.width, h = cvRotor.height;
+  ctxR.clearRect(0, 0, w, h);
+
+  // Interpolate between a0 = 170 deg and a1 = -170 deg (+190 deg across the 180 deg cut!)
+  const a0 = 168 * Math.PI / 180;
+  const a1 = (centerDeg + 12) * Math.PI / 180;
+  const a1Wrapped = wrapPi(a1);
+  const s = (Math.sin(tAnim * 1.4) + 1) * 0.5; // t in [0, 1]
+
+  // 1. Naive linear Euler interpolation on wrapped angles (-pi, pi]: SPINS BACKWARDS 336 deg!
+  const eulerInterp = (1 - s) * a0 + s * a1Wrapped;
+
+  // 2. Branchless chordal rational rotor q(s) = (1-s)q0 + s*q1, R_eps(q, v) = (N/(N^2+eps^2)) q v conj(q)
+  // Zero `if`, zero `sqrt`, zero `atan2`! Note q0 for a0/2 and q1 for a1/2:
+  const q0w = Math.cos(a0 / 2), q0x = Math.sin(a0 / 2);
+  const q1w = Math.cos(a1 / 2), q1x = Math.sin(a1 / 2);
+  const qw = (1 - s) * q0w + s * q1w;
+  const qx = (1 - s) * q0x + s * q1x;
+  const N = qw * qw + qx * qx;
+  const eps = 1e-4;
+  const scale = N / (N * N + eps * eps);
+  // Action of (qw + i qx) on (1, 0) in 2D plane: ((qw^2 - qx^2), 2 qw qx) * scale
+  const rx = scale * (qw * qw - qx * qx);
+  const ry = scale * (2 * qw * qx);
+
+  const cx1 = w * 0.27, cx2 = w * 0.73, cy = h * 0.52, R = 95;
+  [cx1, cx2].forEach((cx, idx) => {
+    ctxR.strokeStyle = '#334155'; ctxR.lineWidth = 1.5;
+    ctxR.beginPath(); ctxR.arc(cx, cy, R, 0, 2 * Math.PI); ctxR.stroke();
+    // Draw +-180 deg branch cut on left
+    if (idx === 0) {
+      ctxR.strokeStyle = 'rgba(251,113,133,0.6)'; ctxR.setLineDash([5, 4]);
+      ctxR.beginPath(); ctxR.moveTo(cx, cy); ctxR.lineTo(cx - R - 14, cy); ctxR.stroke();
+      ctxR.setLineDash([]);
+    }
+    ctxR.fillStyle = '#93a4cc'; ctxR.font = '12px sans-serif';
+    ctxR.fillText(idx === 0 ? 'Naïve Euler Lerp (±180° Cut)' : 'Branchless Rotor (0 if, 0 sqrt)', cx - 78, 28);
+  });
+
+  // Naive arm (Red)
+  ctxR.strokeStyle = '#fb7185'; ctxR.lineWidth = 3.5;
+  ctxR.beginPath(); ctxR.moveTo(cx1, cy);
+  ctxR.lineTo(cx1 + R * Math.cos(eulerInterp), cy - R * Math.sin(eulerInterp)); ctxR.stroke();
+
+  // Branchless Rotor arm (Green)
+  ctxR.strokeStyle = '#34d399'; ctxR.lineWidth = 3.5;
+  ctxR.beginPath(); ctxR.moveTo(cx2, cy);
+  ctxR.lineTo(cx2 + R * rx, cy - R * ry); ctxR.stroke();
+
+  document.getElementById('statRotor').innerHTML =
+    `s = ${s.toFixed(2)} · Naïve Euler spins the wrong way across ±180° (${(eulerInterp*180/Math.PI).toFixed(1)}°)<br/>` +
+    `Branchless Dipolar Rotor R_ε(q,v): <strong>0 branches, 0 sqrt, 0 NaN</strong>, norm = ${Math.hypot(rx, ry).toFixed(6)}`;
+}
+
+function loop() {
+  tAnim += 0.025;
+  const th = parseFloat(sliderTheta.value);
+  const ang = parseFloat(sliderAngle.value);
+  document.getElementById('lblTheta').textContent = th + '°';
+  document.getElementById('lblMu').textContent = Math.cos(th * Math.PI / 180).toFixed(2);
+  document.getElementById('lblSweep').textContent = `168° → ${(ang + 12)}°`;
+  drawHopfSurface(th);
+  drawRotorComparison(ang);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

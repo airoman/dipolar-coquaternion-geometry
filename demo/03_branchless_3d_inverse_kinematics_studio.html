@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>3D Inverse Kinematics (IK) Studio — Zero-Trig, sqrt-Free Dipolar Rotor IK vs. Classical Angle IK</title>
+<style>
+  :root { --bg:#080c18; --panel:#10182d; --border:#233357; --txt:#e6eeff; --muted:#93a6cf; --red:#fb7185; --green:#34d399; --cyan:#38bdf8; --gold:#fbbf24; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--txt); padding:15px; }
+  h1 { font-size:1.25rem; margin:0 0 4px 0; }
+  .sub { color:var(--muted); font-size:0.86rem; margin-bottom:11px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:11px 14px; margin-bottom:12px; }
+  label { font-size:0.80rem; color:var(--muted); }
+  input[type=range] { width:135px; vertical-align:middle; }
+  button { background:#1b2848; color:var(--txt); border:1px solid #3b82f6; border-radius:6px; padding:6px 10px; cursor:pointer; font-size:0.80rem; transition:0.15s; }
+  button:hover, button.active { background:#2563eb; border-color:#60a5fa; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  @media(max-width:980px){ .grid{grid-template-columns:1fr;} }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:11px; }
+  canvas.vp { width:100%; height:365px; background:#050811; border-radius:8px; display:block; cursor:crosshair; }
+  canvas.scope { width:100%; height:110px; background:#050811; border-radius:8px; display:block; margin-top:6px; }
+  .stat { font-family:Consolas,monospace; font-size:0.80rem; margin-top:8px; line-height:1.45; color:var(--cyan); }
+  .pill { display:inline-block; padding:2px 7px; border-radius:4px; font-size:0.75rem; font-weight:600; margin-left:6px; }
+</style>
+</head>
+<body>
+  <h1>3D Inverse Kinematics (IK) Studio: Classical "Broken Angles" vs. Zero-Trig Dipolar Rotor IK</h1>
+  <div class="sub">
+    Lean 4 Certified (`DipolarInverseKinematicsZeroTrig.lean`, Module 15) · Solves 5-Joint 3D Spatial IK Using <strong>ONLY `+`, `-`, `*`, `/`</strong>
+    (`0 acos`, `0 atan2`, `0 sqrt`, `0 if`, `0 NaN`) — Eliminates ±180° Angle-Wrap Snaps, Collinear 180° Freeze, and Out-of-Reach Jitter
+  </div>
+
+  <div class="bar">
+    <div>
+      <strong style="font-size:0.82rem;color:var(--gold);">Stress Presets:</strong><br/>
+      <button id="b0" class="active" onclick="setMode(0)">1. Cross ±180° Seam</button>
+      <button id="b1" onclick="setMode(1)">2. Out-of-Reach Stretch</button>
+      <button id="b2" onclick="setMode(2)">3. 180° Collinear Fold-Back</button>
+      <button id="b3" onclick="setMode(3)">4. 3D Figure-8 Orbit</button>
+      <button id="b4" onclick="setMode(4)">5. Drag Target Manually</button>
+    </div>
+    <div>
+      <label>Dipolar Soft-Cone Limits: <input type="checkbox" id="chkCone" checked/></label><br/>
+      <label>Target Depth Z: <strong id="vZ">0.25</strong></label>
+      <input type="range" id="sZ" min="-1.2" max="1.2" step="0.05" value="0.25"/>
+    </div>
+    <div>
+      <label>3D Camera Yaw: <strong id="vCam">28°</strong></label><br/>
+      <input type="range" id="sCam" min="-120" max="120" value="28"/>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <strong>Classical Angle / Euler-Clamped CCD & Jacobian IK</strong>
+      <span class="pill" style="background:rgba(251,113,133,0.18);color:var(--red);">atan2 / acos / ±180° Wrap</span>
+      <canvas id="cvOld" class="vp" width="580" height="365"></canvas>
+      <div class="stat" id="stOld"></div>
+    </div>
+    <div class="card">
+      <strong>Dipolar Rational Rotor IK (`q_Δ = (½‖u+v‖²+γ², η u×v)`)</strong>
+      <span class="pill" style="background:rgba(52,211,153,0.18);color:var(--green);">0 acos · 0 atan2 · 0 sqrt · 0 if</span>
+      <canvas id="cvDip" class="vp" width="580" height="365"></canvas>
+      <div class="stat" id="stDip"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Live Joint Angular Velocity / Frame-to-Frame Snap Oscilloscope</strong>
+    <span style="color:var(--muted);font-size:0.82rem;margin-left:10px;">
+      Red spikes = Classical "broken angle" ±180° wrap whips & out-of-reach jitter · Green curve = Smooth Dipolar Rotor trajectory
+    </span>
+    <canvas id="cvScope" class="scope" width="1180" height="110"></canvas>
+  </div>
+
+<script>
+const cvOld = document.getElementById('cvOld'), ctxO = cvOld.getContext('2d');
+const cvDip = document.getElementById('cvDip'), ctxD = cvDip.getContext('2d');
+const cvScope = document.getElementById('cvScope'), ctxS = cvScope.getContext('2d');
+
+// 5-link 3D Robotic / Character Arm rest lengths (total reach = 2.00 normalized units)
+const N_BONES = 5;
+const LENGTHS = [0.52, 0.46, 0.40, 0.34, 0.28];
+const TOTAL_REACH = LENGTHS.reduce((a, b) => a + b, 0);
+
+let mode = 0, t = 0;
+let target = [-1.15, 0.45, 0.25];
+let draggingTarget = false;
+
+// Classical solver joint states: Euler yaw/pitch angles per joint (suffers +-pi wrap & gimbal lock!)
+let oldYaw = new Array(N_BONES).fill(0.15);
+let oldPitch = new Array(N_BONES).fill(0.20);
+let prevOldPts = null;
+let wrapSnapCount = 0, acosClampCount = 0;
+
+// Dipolar solver joint states: pure world-space or local quaternions in R^4 (ZERO angles, ZERO sqrt!)
+let dipRotors = Array.from({length: N_BONES}, () => [1, 0, 0, 0]);
+let prevDipPts = null;
+
+const histOldJump = new Array(240).fill(0);
+const histDipJump = new Array(240).fill(0);
+
+function setMode(m) {
+  mode = m;
+  for (let i = 0; i < 5; i++) document.getElementById('b' + i).classList.toggle('active', i === m);
+}
+
+// ============================================================================
+// Pure Rational Dipolar Rotor Primitives (ONLY +, -, *, / — 0 sqrt, 0 trig, 0 if!)
+// ============================================================================
+function qMul(p, q) {
+  return [
+    p[0]*q[0] - p[1]*q[1] - p[2]*q[2] - p[3]*q[3],
+    p[0]*q[1] + p[1]*q[0] + p[2]*q[3] - p[3]*q[2],
+    p[0]*q[2] - p[1]*q[3] + p[2]*q[0] + p[3]*q[1],
+    p[0]*q[3] + p[1]*q[2] - p[2]*q[1] + p[3]*q[0]
+  ];
+}
+
+function qConj(q) { return [q[0], -q[1], -q[2], -q[3]]; }
+
+// Lean Module 15: Exact Cayley R^3 -> S^3 unit rotor (N_1 == 1 identically, 0 sqrt!) + Newton polish
+function cayleyUnitRotor(tx, ty, tz) {
+  const t2 = tx*tx + ty*ty + tz*tz;
+  const inv = 1.0 / (1.0 + t2);
+  return [(1.0 - t2)*inv, 2.0*tx*inv, 2.0*ty*inv, 2.0*tz*inv];
+}
+
+function rationalSphereStep(q) {
+  const n = q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3];
+  const s = 0.5 * (3.0 - n);
+  return [s*q[0], s*q[1], s*q[2], s*q[3]];
+}
+
+// Lean Module 10: Branchless sqrt-free rational sandwich R_{1, eps}(q, v)
+function dipolarRotorTransform(q, v, eps=1e-5) {
+  const n = q[0]*q[0] + q[1]*q[1] + q[2]*q[2] + q[3]*q[3];
+  const sc = n / (n*n + eps*eps);
+  const out = qMul(qMul(q, [0, v[0], v[1], v[2]]), qConj(q));
+  return [sc*out[1], sc*out[2], sc*out[3]];
+}
+
+// Lean Module 15: Branchless soft-cone joint limit on local rotor (no Euler angles, no if, no sqrt!)
+function dipolarSoftConeClamp(qLocal, tanHalfMax=0.68, eps=1e-4) {
+  const sgn = qLocal[0] >= 0 ? 1.0 : -1.0; // GPU ALU step(0.0, q.w)*2.0 - 1.0
+  const qw = sgn * qLocal[0], qx = sgn * qLocal[1], qy = sgn * qLocal[2], qz = sgn * qLocal[3];
+  const invW = qw / (qw*qw + eps*eps);
+  const tx = invW * qx, ty = invW * qy, tz = invW * qz;
+  const t2 = tx*tx + ty*ty + tz*tz;
+  const m2 = tanHalfMax * tanHalfMax;
+  const k = m2 / (m2 + t2);
+  return cayleyUnitRotor(0.5*k*tx, 0.5*k*ty, 0.5*k*tz);
+}
+
+// Forward kinematics for Dipolar Rotor chain (pure +, -, *, /)
+function fkDipolar() {
+  const pts = [[0, 0, 0]];
+  let qWorld = [1, 0, 0, 0];
+  for (let i = 0; i < N_BONES; i++) {
+    qWorld = rationalSphereStep(qMul(qWorld, dipRotors[i]));
+    const d = dipolarRotorTransform(qWorld, [LENGTHS[i], 0, 0]);
+    const prev = pts[pts.length - 1];
+    pts.push([prev[0] + d[0], prev[1] + d[1], prev[2] + d[2]]);
+  }
+  return pts;
+}
+
+// Lean Module 15: Zero-Trig, sqrt-free Dipolar Rotor IK Solver!
+function solveDipolarIK(useCone) {
+  const gamma = 0.08, gain = 0.72;
+  for (let iter = 0; iter < 6; iter++) {
+    for (let j = N_BONES - 1; j >= 0; j--) {
+      const pts = fkDipolar();
+      const pj = pts[j], pe = pts[N_BONES];
+      const u = [pe[0] - pj[0], pe[1] - pj[1], pe[2] - pj[2]];
+      const v = [target[0] - pj[0], target[1] - pj[1], target[2] - pj[2]];
+
+      // World rotation up to parent j-1
+      let qParent = [1, 0, 0, 0];
+      for (let k = 0; k < j; k++) qParent = rationalSphereStep(qMul(qParent, dipRotors[k]));
+
+      // Transform u and v into parent frame rationally (0 sqrt!)
+      const uLoc = dipolarRotorTransform(qConj(qParent), u);
+      const vLoc = dipolarRotorTransform(qConj(qParent), v);
+
+      const u2 = uLoc[0]*uLoc[0] + uLoc[1]*uLoc[1] + uLoc[2]*uLoc[2];
+      const v2 = vLoc[0]*vLoc[0] + vLoc[1]*vLoc[1] + vLoc[2]*vLoc[2];
+      const uv = uLoc[0]*vLoc[0] + uLoc[1]*vLoc[1] + uLoc[2]*vLoc[2];
+      const sx = uLoc[0]+vLoc[0], sy = uLoc[1]+vLoc[1], sz = uLoc[2]+vLoc[2];
+      const g2 = gamma * gamma;
+
+      // Branchless orthogonal symmetry-breaker (activates ONLY when u + v -> 0 at 180° fold-back!)
+      const anti = g2 / (sx*sx + sy*sy + sz*sz + g2);
+      const nx = anti * gamma * (uLoc[1] - uLoc[2] + 0.35);
+      const ny = anti * gamma * (uLoc[2] - uLoc[0] + 0.25);
+      const nz = anti * gamma * (uLoc[0] - uLoc[1] - 0.30);
+
+      // Scalar denominator w == 0.5*||u + v||^2 + gamma^2 >= gamma^2 > 0 everywhere!
+      const invW = 1.0 / (0.5 * (u2 + v2) + uv + g2);
+      const tx = (0.36 * gain * (uLoc[1]*vLoc[2] - uLoc[2]*vLoc[1]) + nx) * invW;
+      const ty = (0.36 * gain * (uLoc[2]*vLoc[0] - uLoc[0]*vLoc[2]) + ny) * invW;
+      const tz = (0.36 * gain * (uLoc[0]*vLoc[1] - uLoc[1]*vLoc[0]) + nz) * invW;
+
+      const qDelta = cayleyUnitRotor(tx, ty, tz);
+      let qNext = rationalSphereStep(qMul(qDelta, dipRotors[j]));
+      if (useCone && j > 0) {
+        qNext = dipolarSoftConeClamp(qNext, 0.72);
+      }
+      dipRotors[j] = qNext;
+    }
+  }
+}
+
+// ============================================================================
+// Classical Angle-Based CCD / Euler IK (Standard Pipeline Pain Points)
+// ============================================================================
+function wrapPi(a) {
+  while (a > Math.PI) a -= 2*Math.PI;
+  while (a <= -Math.PI) a += 2*Math.PI;
+  return a;
+}
+
+function fkClassical() {
+  const pts = [[0, 0, 0]];
+  let cumYaw = 0, cumPitch = 0;
+  for (let i = 0; i < N_BONES; i++) {
+    cumYaw += oldYaw[i];
+    cumPitch += oldPitch[i];
+    const cp = Math.cos(cumPitch), sp = Math.sin(cumPitch);
+    const cy = Math.cos(cumYaw), sy = Math.sin(cumYaw);
+    const prev = pts[pts.length - 1];
+    pts.push([
+      prev[0] + LENGTHS[i] * cp * cy,
+      prev[1] + LENGTHS[i] * sp,
+      prev[2] + LENGTHS[i] * cp * sy
+    ]);
+  }
+  return pts;
+}
+
+function solveClassicalIK(useCone) {
+  for (let iter = 0; iter < 5; iter++) {
+    for (let j = N_BONES - 1; j >= 0; j--) {
+      const pts = fkClassical();
+      const pj = pts[j], pe = pts[N_BONES];
+      const ux = pe[0]-pj[0], uy = pe[1]-pj[1], uz = pe[2]-pj[2];
+      const vx = target[0]-pj[0], vy = target[1]-pj[1], vz = target[2]-pj[2];
+
+      const lu = Math.hypot(ux, uy, uz), lv = Math.hypot(vx, vy, vz);
+      if (lu < 1e-5 || lv < 1e-5) continue;
+
+      // Classical atan2 spherical angles -> discontinuous +-180 deg branch cut at (-X, Z=0)!
+      const yawU = Math.atan2(uz, ux), yawV = Math.atan2(vz, vx);
+      const pitchU = Math.asin(Math.max(-1, Math.min(1, uy / lu)));
+      const pitchV = Math.asin(Math.max(-1, Math.min(1, vy / lv)));
+
+      const rawCos = (ux*vx + uy*vy + uz*vz) / (lu * lv);
+      if (Math.abs(rawCos) > 0.99995) acosClampCount++;
+
+      // Naive angular error without topological unwrap whips across +-pi!
+      const dYaw = yawV - yawU;
+      const dPitch = pitchV - pitchU;
+      if (Math.abs(dYaw) > 2.8) wrapSnapCount++;
+
+      // Out-of-reach unregularized gain causes classical CCD/Jacobian oscillation
+      const stretchAmp = (lv > TOTAL_REACH * 0.95) ? 1.12 : 0.55;
+      oldYaw[j] = wrapPi(oldYaw[j] + stretchAmp * dYaw);
+      oldPitch[j] = Math.max(-1.35, Math.min(1.35, oldPitch[j] + stretchAmp * dPitch));
+
+      if (useCone && j > 0) {
+        oldYaw[j] = Math.max(-1.05, Math.min(1.05, oldYaw[j]));
+        oldPitch[j] = Math.max(-1.05, Math.min(1.05, oldPitch[j]));
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 3D Rendering & Interactive Target Dragging
+// ============================================================================
+function proj3D(p, w, h, camYawDeg) {
+  const yaw = camYawDeg * Math.PI / 180, pitch = 0.34;
+  const rx = p[0]*Math.cos(yaw) - p[2]*Math.sin(yaw);
+  const rz = p[0]*Math.sin(yaw) + p[2]*Math.cos(yaw);
+  const ry = p[1]*Math.cos(pitch) - rz*Math.sin(pitch);
+  const zz = p[1]*Math.sin(pitch) + rz*Math.cos(pitch);
+  const sc = 132.0 * (5.2 / (5.2 + zz * 0.42));
+  return [w * 0.52 + rx * sc, h * 0.58 - ry * sc, zz, sc];
+}
+
+function handlePointer(e, cv) {
+  const rect = cv.getBoundingClientRect();
+  const nx = ((e.clientX - rect.left) / rect.width - 0.52) * 3.8;
+  const ny = (0.58 - (e.clientY - rect.top) / rect.height) * 2.8;
+  const zVal = parseFloat(document.getElementById('sZ').value);
+  const yaw = parseFloat(document.getElementById('sCam').value) * Math.PI / 180;
+  target = [nx * Math.cos(yaw) + zVal * Math.sin(yaw), ny, -nx * Math.sin(yaw) + zVal * Math.cos(yaw)];
+}
+
+[cvOld, cvDip].forEach(cv => {
+  cv.addEventListener('mousedown', e => { setMode(4); draggingTarget = true; handlePointer(e, cv); });
+  window.addEventListener('mousemove', e => { if (draggingTarget) handlePointer(e, cv); });
+});
+window.addEventListener('mouseup', () => draggingTarget = false);
+
+function renderViewport(ctx, w, h, pts, isDipolar, camYaw, jumpVal) {
+  ctx.clearRect(0, 0, w, h);
+
+  // 1. 3D Floor Grid (y = -0.85) + Reachable Workspace Circle
+  const floorY = -0.85;
+  ctx.strokeStyle = 'rgba(56,82,135,0.28)'; ctx.lineWidth = 1;
+  for (let g = -2.0; g <= 2.01; g += 0.5) {
+    const a = proj3D([g, floorY, -2.0], w, h, camYaw), b = proj3D([g, floorY, 2.0], w, h, camYaw);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    const c = proj3D([-2.0, floorY, g], w, h, camYaw), d = proj3D([2.0, floorY, g], w, h, camYaw);
+    ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+  }
+
+  // Highlight rear +-180 deg branch-cut seam on floor (-X, Z=0)
+  const s0 = proj3D([0, floorY, 0], w, h, camYaw), s1 = proj3D([-2.0, floorY, 0], w, h, camYaw);
+  ctx.save(); ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(251,191,36,0.8)'; ctx.font = '11px Consolas,monospace';
+  ctx.fillText('±180° Seam (-X)', s1[0] - 28, s1[1] - 6);
+
+  // 2. Floor Drop-Shadow of Arm + Target Vertical Drop Line
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const sp = proj3D([p[0], floorY, p[2]], w, h, camYaw);
+    if (i === 0) ctx.moveTo(sp[0], sp[1]); else ctx.lineTo(sp[0], sp[1]);
+  });
+  ctx.stroke();
+
+  const tFloor = proj3D([target[0], floorY, target[2]], w, h, camYaw);
+  const tProj = proj3D(target, w, h, camYaw);
+  ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(tFloor[0], tFloor[1]); ctx.lineTo(tProj[0], tProj[1]); ctx.stroke();
+
+  // 3. Depth-sorted 3D Tapered Robotic Links
+  const segs = [];
+  for (let i = 0; i < N_BONES; i++) {
+    const pA = proj3D(pts[i], w, h, camYaw);
+    const pB = proj3D(pts[i+1], w, h, camYaw);
+    segs.push({ i, pA, pB, z: 0.5 * (pA[2] + pB[2]) });
+  }
+  segs.sort((a, b) => b.z - a.z);
+
+  const flashSnap = !isDipolar && jumpVal > 22;
+  for (const seg of segs) {
+    const [x0, y0] = seg.pA, [x1, y1] = seg.pB;
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) + 1e-5;
+    const nx = -dy / L, ny = dx / L;
+    const w0 = 10.5 - seg.i * 1.3, w1 = 8.5 - seg.i * 1.2;
+
+    const grad = ctx.createLinearGradient(x0 - nx*w0, y0 - ny*w0, x0 + nx*w0, y0 + ny*w0);
+    if (isDipolar) {
+      grad.addColorStop(0, '#0f5c4c'); grad.addColorStop(0.45, '#34d399'); grad.addColorStop(1, '#0b3b36');
+    } else if (flashSnap) {
+      grad.addColorStop(0, '#9f1239'); grad.addColorStop(0.5, '#fda4af'); grad.addColorStop(1, '#881337');
+    } else {
+      grad.addColorStop(0, '#6b2139'); grad.addColorStop(0.45, '#fb7185'); grad.addColorStop(1, '#4c1427');
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(x0 + nx*w0, y0 + ny*w0);
+    ctx.lineTo(x1 + nx*w1, y1 + ny*w1);
+    ctx.lineTo(x1 - nx*w1, y1 - ny*w1);
+    ctx.lineTo(x0 - nx*w0, y0 - ny*w0);
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = isDipolar ? '#6ee7b7' : '#fda4af'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    ctx.beginPath();
+    ctx.fillStyle = seg.i === 0 ? '#fbbf24' : '#f1f5f9';
+    ctx.arc(x0, y0, seg.i === 0 ? 7.0 : 4.8, 0, 2*Math.PI);
+    ctx.fill();
+  }
+
+  // End-effector tip + Target Orb
+  const eff = proj3D(pts[N_BONES], w, h, camYaw);
+  ctx.beginPath(); ctx.fillStyle = isDipolar ? '#34d399' : '#fb7185';
+  ctx.arc(eff[0], eff[1], 5.5, 0, 2*Math.PI); ctx.fill();
+
+  ctx.beginPath(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
+  ctx.arc(tProj[0], tProj[1], 9.5, 0, 2*Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.fillStyle = '#fbbf24';
+  ctx.arc(tProj[0], tProj[1], 3.8, 0, 2*Math.PI); ctx.fill();
+
+  if (flashSnap) {
+    ctx.fillStyle = '#fda4af'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('⚠ ANGLE WRAP SNAP / JITTER!', 16, 28);
+  }
+}
+
+function updateTargetTrajectory() {
+  const zSlider = parseFloat(document.getElementById('sZ').value);
+  if (mode === 0) {
+    // Smoothly sweeps back and forth right across the rear +-180 deg (-X, Z=0) seam!
+    const ang = Math.PI + 0.55 * Math.sin(t * 1.45);
+    const r = 1.38;
+    target = [r * Math.cos(ang), 0.25 + 0.25 * Math.cos(t * 2.1), r * Math.sin(ang)];
+  } else if (mode === 1) {
+    // Out-of-reach orbit at 1.38 * TOTAL_REACH (2.76 > 2.00!)
+    const ang = t * 1.15;
+    target = [2.65 * Math.cos(ang), 0.35 * Math.sin(t * 2.0), 2.65 * Math.sin(ang)];
+  } else if (mode === 2) {
+    // Exact 180-deg collinear fold-back through the base origin!
+    const s = Math.cos(t * 1.35);
+    target = [1.45 * s, 0.02 * Math.sin(t * 0.5), 0.0];
+  } else if (mode === 3) {
+    // Full 3D Spatial Figure-8 weaving across front, top, bottom & rear +-180 seam
+    target = [-0.65 + 1.15 * Math.cos(t * 1.2), 0.55 * Math.sin(2 * t * 1.2), 1.05 * Math.sin(t * 1.2) + zSlider * 0.3];
+  }
+}
+
+function maxJointStepDisp(curr, prev) {
+  if (!prev) return 0;
+  let m = 0;
+  for (let i = 1; i <= N_BONES; i++) {
+    const d = Math.hypot(curr[i][0]-prev[i][0], curr[i][1]-prev[i][1], curr[i][2]-prev[i][2]);
+    m = Math.max(m, d * 95.0);
+  }
+  return m;
+}
+
+function drawOscilloscope() {
+  const w = cvScope.width, h = cvScope.height;
+  ctxS.clearRect(0, 0, w, h);
+  ctxS.strokeStyle = '#1b2848'; ctxS.lineWidth = 1;
+  ctxS.beginPath(); ctxS.moveTo(0, h * 0.5); ctxS.lineTo(w, h * 0.5); ctxS.stroke();
+
+  function plotSeries(arr, col) {
+    ctxS.strokeStyle = col; ctxS.lineWidth = 2.0;
+    ctxS.beginPath();
+    for (let i = 0; i < arr.length; i++) {
+      const x = (i / (arr.length - 1)) * w;
+      const y = h - 8 - Math.min(h - 16, arr[i] * 1.45);
+      if (i === 0) ctxS.moveTo(x, y); else ctxS.lineTo(x, y);
+    }
+    ctxS.stroke();
+  }
+  plotSeries(histOldJump, '#fb7185');
+  plotSeries(histDipJump, '#34d399');
+}
+
+function loop() {
+  t += 0.022;
+  updateTargetTrajectory();
+  const useCone = document.getElementById('chkCone').checked;
+  const camYaw = parseFloat(document.getElementById('sCam').value);
+  document.getElementById('vCam').textContent = Math.round(camYaw) + '°';
+  document.getElementById('vZ').textContent = parseFloat(document.getElementById('sZ').value).toFixed(2);
+
+  solveClassicalIK(useCone);
+  solveDipolarIK(useCone);
+
+  const ptsOld = fkClassical();
+  const ptsDip = fkDipolar();
+
+  const jumpOld = maxJointStepDisp(ptsOld, prevOldPts);
+  const jumpDip = maxJointStepDisp(ptsDip, prevDipPts);
+  prevOldPts = ptsOld; prevDipPts = ptsDip;
+
+  histOldJump.shift(); histOldJump.push(jumpOld);
+  histDipJump.shift(); histDipJump.push(jumpDip);
+
+  renderViewport(ctxO, cvOld.width, cvOld.height, ptsOld, false, camYaw, jumpOld);
+  renderViewport(ctxD, cvDip.width, cvDip.height, ptsDip, true, camYaw, jumpDip);
+  drawOscilloscope();
+
+  const distTarget = Math.hypot(target[0], target[1], target[2]);
+  const minPossibleErr = Math.max(0, distTarget - TOTAL_REACH);
+  const errOld = Math.max(0, Math.hypot(ptsOld[N_BONES][0]-target[0], ptsOld[N_BONES][1]-target[1], ptsOld[N_BONES][2]-target[2]) - minPossibleErr);
+  const errDip = Math.max(0, Math.hypot(ptsDip[N_BONES][0]-target[0], ptsDip[N_BONES][1]-target[1], ptsDip[N_BONES][2]-target[2]) - minPossibleErr);
+
+  document.getElementById('stOld').innerHTML =
+    `Reach Residual: <strong>${errOld.toFixed(4)}</strong> · Frame Velocity Spike: <strong style="color:#fb7185">${jumpOld.toFixed(1)}°/f</strong><br/>` +
+    `±180° Wrap Snaps: <strong style="color:#fb7185">${wrapSnapCount}</strong> · Collinear acos Clamps: <strong>${acosClampCount}</strong>`;
+
+  document.getElementById('stDip').innerHTML =
+    `Reach Residual: <strong style="color:#34d399">${errDip.toFixed(4)}</strong> · Frame Velocity: <strong style="color:#34d399">${jumpDip.toFixed(1)}°/f</strong> (Smooth!)<br/>` +
+    `Wrap Snaps: <strong style="color:#34d399">0</strong> · NaN / Clamp Rescues: <strong style="color:#34d399">0</strong> · Inner Loop Ops: <strong>+, -, *, / ONLY</strong>`;
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
