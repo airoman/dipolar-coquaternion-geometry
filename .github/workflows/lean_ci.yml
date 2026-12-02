@@ -1,0 +1,41 @@
+name: Lean 4 & Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Audit zero forbidden tokens in Lean 4 modules
+        run: |
+          if grep -En "^\s*(sorry|admit\b|axiom |native_decide)" lean_project/CoquaternionPhaseGeometry/*.lean; then
+            echo "Forbidden token detected!"
+            exit 1
+          fi
+
+      - name: Build all 16 Lean 4 modules
+        working-directory: lean_project
+        run: |
+          lake exe cache get
+          lake build
+
+      - name: Run independent Python verifier & industry singularity torture suite
+        run: |
+          python3 scripts/verify_coquaternion_phase_geometry.py
+          python3 scripts/benchmark_ik_and_skinning_comparison.py
+
+      - name: Compile & run C++17 / OpenMP 100k-skeleton benchmark & 0-NaN check
+        run: |
+          g++ -std=c++17 -O3 -fopenmp -I. benchmarks/bench_100k_skeletons.cpp -o /tmp/bench_100k_skeletons
+          /tmp/bench_100k_skeletons

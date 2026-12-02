@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you reference this formalization, shader library, or paper, please cite it as below."
+type: software
+title: "Dipolar Coquaternion Geometry: Phase-Modulated Algebras H(mu), Universal Clifford Torus Hinge, and Branchless Rotor Kinematics for 3D, Robotics, Physics, and Geometric AI in Lean 4"
+authors:
+  - family-names: "Ramírez Tamayo"
+    given-names: "Mariano Martín"
+    affiliation: "Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)"
+    orcid: "https://orcid.org/0009-0005-6194-1845"
+version: "1.0.0"
+date-released: 2026-11-29
+repository-code: "https://github.com/airoman/dipolar-coquaternion-geometry"
+url: "https://github.com/airoman/dipolar-coquaternion-geometry"
+license: Apache-2.0
+keywords:
+  - "Coquaternions"
+  - "Split-Quaternions"
+  - "Quaternions"
+  - "Skeletal Animation"
+  - "Robotics Kinematics"
+  - "Branchless GPU Shaders"
+  - "Clifford Torus"
+  - "Geometric AI"
+  - "Lean 4"
+doi: "10.5281/zenodo.24741396"

@@ -1,0 +1,445 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{margin=2.3cm}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Phase-Modulated Coquaternion, Icosian, and Octonion Geometry},
+    pdfauthor={Mariano Martin Ramirez Tamayo}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Phase-Modulated Coquaternion, Icosian, and Octonion Geometry:}\\
+\large Continuous Deformation $\mathbb{H} \leftrightarrow \mathbb{H}_0 \leftrightarrow \widetilde{\mathbb{H}}$, Invariant Clifford Torus Hinge, Parametric Hopf Fibrations, and Zero-Trig Branchless 3D Inverse Kinematics Verified in Lean~4}
+
+\author{Mariano Mart\'in Ram\'irez Tamayo\thanks{Independent Researcher (Computer Engineering studies, Universidad Aut\'onoma Metropolitana (UAM) Azcapotzalco, Mexico). ORCID: \href{https://orcid.org/0009-0005-6194-1845}{0009-0005-6194-1845}. Complete Lean~4 source, GPU shader headers, interactive HTML5 laboratories, and C++17 benchmarks: \url{https://github.com/airoman/dipolar-coquaternion-geometry}.}}
+
+\date{November 30, 2026 \\ \small\texttt{Zenodo Archive DOI: 10.5281/zenodo.24741396}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct and formally verify in Lean~4 (v4.36.0 + Mathlib4, 16 modules, 4,860 Lake jobs, \texttt{0 sorry}, strictly standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) a one-parameter family of four-dimensional real associative algebras $\mathbb{H}(\mu)$ governed by a continuous structure modulus $\mu = \cos\vartheta = 2\cos^2(\vartheta/2) - 1 \in [-1, 1]$ ($i^2 = -1$, $i j_\mu = -j_\mu i = k_\mu$, $j_\mu^2 = k_\mu^2 = -\mu$), together with its two-parameter eight-dimensional Cayley--Dickson octonionic doubling $\mathbb{O}(\mu_1, \mu_2)$. Across all $\mu \in \mathbb{R}$, $\mathbb{H}(\mu)$ satisfies exact quadratic norm multiplicativity $N_\mu(p \cdot_\mu q) = N_\mu(p)\,N_\mu(q)$ for $N_\mu(q) = (w^2 + x^2) + \mu(y^2 + z^2)$, embeds injectively into $\mathrm{Mat}_2(\mathbb{C})$, and interpolates smoothly without conditional branches across Hamilton's division quaternions $\mathbb{H}$ ($\mu = +1$, $S^3 \cong SU(2)$), In\"on\"u--Wigner planar semi-quaternions $\mathbb{H}_0$ ($\mu = 0$, $\mathfrak{se}(2)$), and Cockle's split coquaternions $\widetilde{\mathbb{H}} \cong \mathrm{Mat}_2(\mathbb{R})$ ($\mu = -1$, $\mathrm{AdS}_3 \cong SL(2,\mathbb{R}) = Sp(2,\mathbb{R})$, equipped with an explicit constructive Iwasawa $KAN$ factorization). We prove that on $S^3$, the flat Clifford Torus $\mathbb{T}^2 = \{w^2+x^2 = \tfrac{1}{2},\; y^2+z^2 = \tfrac{1}{2}\}$ is the unique invariant locus satisfying $N_{\cos\vartheta}(q) = \cos^2(\vartheta/2)$ for $\sin(\vartheta/2)\neq 0$, coinciding at $\vartheta = \pi$ with the unit Coquaternion Light-Cone $S^3 \cap \{N_{-1} = 0\}$; establish the gauge-invariant parametric Hopf quadratic law $h_1(\mu,q)^2 + \mu(h_2^2 + h_3^2) = N_\mu(q)^2$; and resolve Hurwitz's 120 binary icosahedral units $2I \subset S^3$ into exact coquaternionic golden shells $\{0, \pm\tfrac{1}{2}\varphi^{-1}, \pm\tfrac{1}{2}, \pm\tfrac{1}{2}\varphi, \pm 1\}$. Applied to real-time 3D graphics, skeletal animation, and robotics, we prove that pairing the dipolar rational sandwich $R_{\mu,\varepsilon}(q,v) = \frac{N_\mu(q)}{N_\mu(q)^2+\varepsilon^2}(q \cdot_\mu v \cdot_\mu \bar{q})$ with the damped arithmetic-mean bilinear alignment rotor $q_\Delta(u,v) = (\tfrac{1}{2}\|u+v\|^2+\gamma^2,\; \eta(u\times v))$ and the rational Cayley map $C:\mathbb{R}^3 \to S^3$ solves 3D skeletal skinning and multi-joint inverse kinematics using exclusively $\{+, -, \times, /\}$ (\texttt{0 sqrt}, \texttt{0 acos}/\texttt{atan2}, \texttt{0 if}, \texttt{0 NaN}), achieving a $2.38\times$ speedup in 100,000-skeleton pose blending ($778\,\mathrm{M}$ blends/s) and a $3.73\times$ speedup in 3D inverse kinematics ($2.07\times 10^9$ joint steps/s, unit-norm drift $\le 4.44\times 10^{-16}$) in compiled C++17/OpenMP benchmarks.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 15A66 (Clifford algebras, spinors), 17A35 (Division algebras), 53C22 (Geodesics), 70B10 (Kinematics of a rigid body), 68V20 (Formalization of mathematics).\\
+\noindent\textbf{Keywords:} Coquaternions, split quaternions, Clifford torus, Hopf fibration, 3D inverse kinematics, skeletal skinning, Cayley transform, Tikhonov regularization, Lean~4 formal verification.
+
+\section{Introduction}
+
+\subsection*{Background: From GPU Warp Bottlenecks in 3D Gaming to Machine-Verified Algebra}
+To place this work in context before entering the formal proofs, consider a pervasive bottleneck in modern GPU programming, real-time 3D graphics, video game animation, and robotics. Today's GPUs execute 32-thread warps (or 64-thread wavefronts across Vulkan, DirectX~12, WebGPU, and CUDA) whose throughput depends critically on every lane running identical arithmetic instructions in lockstep. Whenever a 3D engine blends 100,000 animated character skeletons, solves multi-joint Inverse Kinematics (IK) near a $180^\circ$ fold-back, or integrates relativistic boosts near a light-cone $N_{-1}(q)=0$, textbook algorithms protect against division by zero and domain drift by inserting conditional branches (\texttt{if (dot < 0)}, \texttt{if (norm < eps)}) alongside Special Function Unit calls (\texttt{acos}, \texttt{atan2}, \texttt{sqrt}). On modern GPUs, a single divergent \texttt{if}-branch stalls all sibling lanes in the warp, while floating-point rounding inside $\arccos(1 + 10^{-7})$ leaks \texttt{NaN} faults into vertex buffers.
+
+The core motivation of \textbf{Dipolar Mathematics} is to eliminate conditional branches and transcendental bottlenecks at their algebraic root---preserving 100\% mathematical exactness via the smooth dipolar operator $s_\varepsilon(N) = \frac{N}{N^2+\varepsilon^2}$ and its exact Tikhonov companion residual $r_\varepsilon(N) = \frac{\varepsilon^2}{N^2+\varepsilon^2}$ ($N s_\varepsilon(N) + r_\varepsilon(N) = 1$), paired with rational Cayley maps. Historically, coquaternions ($\widetilde{\mathbb{H}}$, $j^2 = k^2 = +1$) were avoided in GPU graphics and animation pipelines because their indefinite metric introduces a 3D light-cone $N_{-1}(q) = w^2 + x^2 - (y^2 + z^2) = 0$ and zero divisors where classical inversion $\bar{q}/N_{-1}(q)$ is undefined and emits \texttt{NaN}/\texttt{Inf}. Under dipolar regularization, division is never left undefined anywhere on $\mathbb{R}^4$: the exact same mechanism that resolves classical scalar indeterminacies ($1/0$, $0/0$) keeps $\mathrm{inv}_{\mu,\varepsilon}(q)$ globally bounded by $\frac{1}{2\varepsilon}$ across the entire light-cone without \texttt{if}-branches. By formalizing every identity in \textbf{Lean~4} (part of the unified \texttt{dipolar-geometry} series), high-performance patterns forged in GPU shader and game-engine engineering become universally certified theorems across differential geometry, Lie theory, physics, and geometric AI.
+
+Hypercomplex composition algebras stand at the crossroads of differential geometry, Lie theory, mathematical physics, computer graphics, and robotics. Since Hamilton's discovery of quaternions $\mathbb{H}$ in 1843 \cite{hamilton1844} and Cockle's introduction of split coquaternions $\widetilde{\mathbb{H}}$ in 1849 \cite{cockle1849}, unit quaternions $S^3 \cong SU(2)$ have become the universal representation for 3D spatial orientation in game engines, aerospace guidance, and articulated robotics \cite{shoemake1985,kavan2008}. Yet modern computational pipelines still suffer from two structural limitations:
+
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Algebraic Fragmentation Across Curvature Regimes.} Standard 3D engines hardcode $\mu = +1$ ($\mathbb{H}$), treating planar Euclidean contractions ($\mathfrak{se}(2)$, $\mu = 0$) and Lorentzian / symplectic squeeze-boost transformations ($SL(2,\mathbb{R}) \cong Sp(2,\mathbb{R})$, $\mu = -1$) as incompatible data structures with distinct exponential maps and singular light-cone boundaries $N_{-1}(q) = 0$.
+    \item \textbf{Transcendental, Square-Root, and Branch Singularities in 3D Skinning and IK.} Even within pure 3D rotations ($\mu = +1$), standard animation and Cyclic Coordinate Descent (CCD) Inverse Kinematics solvers \cite{wang1991,melax2000,aristidou2011} rely on transcendental functions (\texttt{acos}, \texttt{atan2}, \texttt{sin}) or hardware Special Function Unit square roots (\texttt{sqrt}, \texttt{rsqrt}) guarded by conditional branches (\texttt{if}). Specifically:
+    \begin{itemize}[leftmargin=1.4em]
+        \item Spherical/Euler IK chains suffer $2\pi$ branch-cut whips across $\pm 180^\circ$ in \texttt{atan2}, $\pm 90^\circ$ gimbal lock, and floating-point domain faults $\texttt{acos}(1 + 10^{-7}) = \texttt{NaN}$.
+        \item Melax's shortest-arc quaternion \cite{melax2000} ($\texttt{FQuat::FindBetweenVectors}$ in Unreal Engine~5, $\texttt{Quaternion.FromToRotation}$ in Unity) requires two to three \texttt{sqrt}/\texttt{rsqrt} instructions and three conditional \texttt{if} branches per joint step to patch the $180^\circ$ antiparallel pole ($u + v = 0$) and zero-vector pole ($v = 0$), causing GPU SIMD warp divergence and unattenuated oscillation when targets lie out of reach ($\|v\| \gg \|u\|$).
+        \item Linear Blend Skinning (LBS) collapses cross-sectional volume to zero at $180^\circ$ bone twist (``candy-wrapper'' artifact), while Dual Quaternion Skinning (DQS) \cite{kavan2008} requires per-vertex hemisphere branching (\texttt{if (dot < 0)}) and \texttt{rsqrt} normalization.
+        \item Jacobian Damped Least Squares (DLS) \cite{nakamura1986,buss2004} resolves kinematic singularities via Tikhonov matrix inversion $J^\top(JJ^\top + \lambda^2 I)^{-1}\Delta x$, incurring $O(m^3)$ Cholesky or SVD factorizations per rig that are prohibitive inside massively parallel GPU crowd shaders.
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{Summary of Main Contributions}
+In this paper, we resolve both problems within a single machine-verified algebraic-geometric framework:
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Unified Phase-Modulated Composition Algebra $\mathbb{H}(\mu)$ and 8D Doubling $\mathbb{O}(\mu_1,\mu_2)$ (Sections~\ref{sec:algebra} and \ref{sec:icosians}).} We prove that $\mathbb{H}(\mu)$ is associative with exact multiplicative quadratic norm $N_\mu(pq)=N_\mu(p)N_\mu(q)$ for every $\mu \in \mathbb{R}$, embeds faithfully into $\mathrm{Mat}_2(\mathbb{C})$, and doubles to an 8D two-parameter octonion family $\mathbb{O}(\mu_1,\mu_2)$ obeying Degen--Zorn norm multiplicativity and intersecting $S^7$ along the balanced 6D Clifford product $S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2})$.
+    \item \textbf{Universal Clifford Torus Hinge and Parametric Hopf Fibration (Section~\ref{sec:hinge}).} Setting $\mu = \cos\vartheta$, we prove that the flat Clifford Torus $\mathbb{T}^2 \subset S^3$ is the \emph{unique} locus on $S^3$ satisfying the half-angle law $N_{\cos\vartheta}(q) = \cos^2(\vartheta/2)$ for $\sin(\vartheta/2) \neq 0$, and establish the $U(1)$-invariant parametric Hopf identity $h_1(\mu,q)^2 + \mu(h_2^2 + h_3^2) = N_\mu(q)^2$ unifying $S^3 \to S^2$, cylinder, and $\mathrm{AdS}_3$ hyperboloid fibrations.
+    \item \textbf{Constructive $SL(2,\mathbb{R})$ Iwasawa $KAN$ Factorization, Jerk Trichotomy, and Light-Cone Tikhonov Conservation (Sections~\ref{sec:lie}--\ref{sec:tikhonov}).} We formalize the continuous Lie algebra contraction $\mathfrak{su}(2) \to \mathfrak{se}(2) \to \mathfrak{sl}(2,\mathbb{R})$, prove the third-order geodesic jerk identity $\langle\dddot{\gamma},\dot{\gamma}\rangle = -\kappa_\mu\|\dot{\gamma}\|^2$, construct an explicit $KAN$ decomposition for $\det M = 1$, and prove that the dipolar light-cone inverse $\mathrm{inv}_{\mu,\varepsilon}(q) = \frac{N_\mu(q)}{N_\mu(q)^2+\varepsilon^2}\bar{q}$ satisfies exact Tikhonov conservation $q\cdot_\mu \mathrm{inv}_{\mu,\varepsilon}(q) + \frac{\varepsilon^2}{N_\mu(q)^2+\varepsilon^2} = 1$ with uniform bound $\le \frac{1}{2\varepsilon}$ across the entire null cone $N_{-1}(q)=0$.
+    \item \textbf{Zero-Trig, \texttt{sqrt}-Free, Branchless 3D Skinning and Inverse Kinematics (Sections~\ref{sec:ik}--\ref{sec:benchmarks}).} Replacing Melax's geometric mean $\sqrt{\|u\|^2\|v\|^2}$ with the regularized arithmetic mean $\frac{1}{2}(\|u\|^2+\|v\|^2)+\gamma^2$ yields a strictly positive scalar part $w_\Delta = \frac{1}{2}\|u+v\|^2 + \gamma^2 \ge \gamma^2 > 0$ globally (including exact $180^\circ$ fold-back), exact polynomial 3D vector alignment when $\|u\|=\|v\|$, automatic $O(1/\|v\|)$ Levenberg--Marquardt out-of-reach damping in $O(1)$ scalar registers, and exact unit-norm updates on $S^3$ via the rational Cayley map $C(\tau)$ and polynomial Newton polish $P(q) = \frac{3-N_1(q)}{2}q$.
+    \item \textbf{Complete Lean~4 Formalization and C++17/GPU Validation (Section~\ref{sec:lean}).} Every theorem in this paper is unconditionally verified in Lean~4 v4.36.0 + Mathlib4 \cite{mathlib2020,moura2021} across 16 modular files (\texttt{0 sorry}), accompanied by drop-in GLSL, HLSL, WGSL, and CUDA headers and 100,000-skeleton C++17/OpenMP benchmarks demonstrating $2.38\times$ faster pose blending and $3.73\times$ faster 3D IK.
+\end{enumerate}
+
+\section{The Phase-Modulated Algebra $\mathbb{H}(\mu)$ and Matrix Embeddings}\label{sec:algebra}
+
+\begin{definition}[Phase-Modulated Quaternion Algebra $\mathbb{H}(\mu)$]
+For any real structure modulus $\mu \in \mathbb{R}$, define $\mathbb{H}(\mu) \cong \mathbb{R}^4$ with elements $q = (w, x, y, z) = w + x i + y j_\mu + z k_\mu$ and bilinear multiplication $p \cdot_\mu q$:
+\begin{align}
+(p \cdot_\mu q)_w &= p_w q_w - p_x q_x - \mu\,(p_y q_y + p_z q_z), \nonumber\\
+(p \cdot_\mu q)_x &= p_w q_x + p_x q_w + \mu\,(p_y q_z - p_z q_y), \label{eq:hmul}\\
+(p \cdot_\mu q)_y &= p_w q_y - p_x q_z + p_y q_w + p_z q_x, \nonumber\\
+(p \cdot_\mu q)_z &= p_w q_z + p_x q_y - p_y q_x + p_z q_w. \nonumber
+\end{align}
+The canonical involution (conjugate) is $\bar{q} = (w, -x, -y, -z)$, and the quadratic norm form is
+\begin{equation}\label{eq:norm}
+N_\mu(q) \coloneqq (w^2 + x^2) + \mu\,(y^2 + z^2).
+\end{equation}
+\end{definition}
+
+Direct evaluation on the basis $1 = (1,0,0,0)$, $i = (0,1,0,0)$, $j_\mu = (0,0,1,0)$, $k_\mu = (0,0,0,1)$ yields
+\[
+i^2 = -1, \qquad j_\mu^2 = k_\mu^2 = -\mu, \qquad i j_\mu = -j_\mu i = k_\mu, \qquad j_\mu k_\mu = -k_\mu j_\mu = \mu\,i, \qquad k_\mu i = -i k_\mu = j_\mu.
+\]
+Thus $\mu = +1$ recovers Hamilton's quaternions $\mathbb{H}$ ($N_{+1}$ signature $(4,0)$), $\mu = 0$ recovers planar semi-quaternions $\mathbb{H}_0$ ($N_0(q) = w^2 + x^2$, signature $(2,0,2)$), and $\mu = -1$ recovers Cockle's split coquaternions $\widetilde{\mathbb{H}}$ ($N_{-1}(q) = w^2 + x^2 - y^2 - z^2$, signature $(2,2)$).
+
+\begin{theorem}[Associativity, Norm Multiplicativity, and Matrix Bridges --- Modules~1 \& 3]\label{thm:algebra}
+For every $\mu \in \mathbb{R}$ and all $p, q, r \in \mathbb{H}(\mu)$:
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Associativity \& Conjugate Law:} $(p \cdot_\mu q) \cdot_\mu r = p \cdot_\mu (q \cdot_\mu r)$, $\overline{p \cdot_\mu q} = \bar{q} \cdot_\mu \bar{p}$, and $q \cdot_\mu \bar{q} = \bar{q} \cdot_\mu q = (N_\mu(q), 0, 0, 0)$.
+    \item \textbf{Universal Quadratic Composition:} $N_\mu(p \cdot_\mu q) = N_\mu(p)\,N_\mu(q)$.
+    \item \textbf{Injective Complex $2\times 2$ Matrix Representation:} Writing $\alpha = w + i_{\mathbb{C}} x$ and $\beta = y + i_{\mathbb{C}} z$ in $\mathbb{C}$, the map
+    \begin{equation}\label{eq:cmat}
+    \Psi_\mu(q) = \begin{pmatrix} w + i_{\mathbb{C}} x & -\mu(y - i_{\mathbb{C}} z) \\ y + i_{\mathbb{C}} z & w - i_{\mathbb{C}} x \end{pmatrix} \in \mathrm{Mat}_2(\mathbb{C})
+    \end{equation}
+    is an $\mathbb{R}$-algebra homomorphism ($\Psi_\mu(p \cdot_\mu q) = \Psi_\mu(p)\Psi_\mu(q)$) for all $\mu \in \mathbb{R}$, injective on $\mathbb{H}(\mu)$ whenever $\mu \neq 0$ (and injective on the $(w,x,y,z)$ entries via its bottom row for all $\mu \in \mathbb{R}$), with $\det \Psi_\mu(q) = N_\mu(q)$.
+    \item \textbf{Split Real Isomorphism $\widetilde{\mathbb{H}} \cong \mathrm{Mat}_2(\mathbb{R})$:} At $\mu = -1$, the map
+    \begin{equation}\label{eq:rmat}
+    \Phi(w, x, y, z) = \begin{pmatrix} w + y & x + z \\ -x + z & w - y \end{pmatrix} \in \mathrm{Mat}_2(\mathbb{R})
+    \end{equation}
+    is a bijective $\mathbb{R}$-algebra isomorphism with inverse $w = \frac{a+d}{2}$, $x = \frac{b-c}{2}$, $y = \frac{a-d}{2}$, $z = \frac{b+c}{2}$, satisfying $\det \Phi(q) = w^2 + x^2 - y^2 - z^2 = N_{-1}(q)$, mapping $\{q \in \widetilde{\mathbb{H}} : N_{-1}(q) = 1\}$ onto $SL(2,\mathbb{R}) = Sp(2,\mathbb{R})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items (1) and (2) follow by expanding the polynomial coordinates in \eqref{eq:hmul}--\eqref{eq:norm}: grouping $p = (\alpha_1, \beta_1)$ and $q = (\alpha_2, \beta_2)$ in Cayley--Dickson complex form $\mathbb{C} \oplus \mathbb{C} j_\mu$ gives $(\alpha_1, \beta_1)\cdot_\mu (\alpha_2, \beta_2) = (\alpha_1 \alpha_2 - \mu \bar{\beta}_2 \beta_1,\; \beta_2 \alpha_1 + \beta_1 \bar{\alpha}_2)$. Since $\mathbb{C}$ is commutative and associative, $|\alpha_1 \alpha_2 - \mu\bar{\beta}_2 \beta_1|^2 + \mu|\beta_2 \alpha_1 + \beta_1 \bar{\alpha}_2|^2 = |\alpha_1|^2|\alpha_2|^2 + \mu^2|\beta_1|^2|\beta_2|^2 + \mu(|\beta_2|^2|\alpha_1|^2 + |\beta_1|^2|\alpha_2|^2)$ because the cross terms $-2\mu\,\mathrm{Re}(\alpha_1\alpha_2\beta_2\bar{\beta}_1) + 2\mu\,\mathrm{Re}(\beta_2\alpha_1\bar{\beta}_1\alpha_2) = 0$ cancel identically, yielding $(|\alpha_1|^2 + \mu|\beta_1|^2)(|\alpha_2|^2 + \mu|\beta_2|^2) = N_\mu(p)N_\mu(q)$. Matrix multiplication of \eqref{eq:cmat} and \eqref{eq:rmat} reproduces \eqref{eq:hmul} entrywise, and $\det\Phi(q) = (w^2-y^2) - (z^2-x^2) = N_{-1}(q)$ (verified in \texttt{PhaseModulatedQuaternionAlgebra.lean} and \texttt{CoquaternionMatrix2x2AndBiquaternionBridge.lean}).
+\end{proof}
+
+\section{The Invariant Clifford Torus Hinge and Parametric Hopf Fibrations}\label{sec:hinge}
+
+Parameterizing the structure modulus harmoniously by $\mu(\vartheta) = \cos\vartheta = 2\cos^2(\vartheta/2) - 1$ for $\vartheta \in [0, \pi]$ continuously deforms the unit norm hypersurface $\{N_{\cos\vartheta}(q) = 1\}$ from the compact 3-sphere $S^3$ ($\vartheta = 0$) through the Euclidean cylinder $S^1 \times \mathbb{R}^2$ ($\vartheta = \pi/2$) into the Lorentzian anti-de Sitter 3-hyperboloid $\mathrm{AdS}_3 \cong SL(2,\mathbb{R})$ ($\vartheta = \pi$), as illustrated in Figure~\ref{fig:hinge}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_phase_modulated_clifford_hinge.pdf}
+\caption{\textbf{Geometry of $\mathbb{H}(\mu)$ across $\mu = \cos\vartheta \in [-1, 1]$.} (a) Evolution of $N_{\cos\vartheta}(q)$ on $S^3$: the Clifford Torus $\mathbb{T}^2 = \{r_{wx}^2 = r_{yz}^2 = 1/2\}$ is the unique locus obeying the exact half-angle law $\cos^2(\vartheta/2)$, landing on the coquaternion light-cone $N_{-1}=0$ at $\vartheta=180^\circ$. (b) Smooth Tikhonov light-cone scale $N_\mu/(N_\mu^2+\varepsilon^2)$ and complementary regulator channel $\varepsilon^2/(N_\mu^2+\varepsilon^2)$ eliminating the classical $1/N_\mu$ pole. (c) Parametric Hopf base manifolds $h_1^2 + \mu(h_2^2+h_3^2) = 1$ transitioning from $S^2$ ($\mu=+1$) to cylinder ($\mu=0$) and two-sheeted/one-sheeted Lorentzian hyperboloid ($\mu=-1$).}
+\label{fig:hinge}
+\end{figure}
+
+\begin{theorem}[Clifford Torus Universal Hinge and Steered Idempotents --- Module~2]\label{thm:hinge}
+Let $q = (w, x, y, z) \in S^3$ satisfy $N_{+1}(q) = w^2 + x^2 + y^2 + z^2 = 1$, and define the Clifford Torus $\mathbb{T}^2 \coloneqq \{q \in \mathbb{R}^4 : w^2 + x^2 = \tfrac{1}{2},\; y^2 + z^2 = \tfrac{1}{2}\}$.
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Exact Half-Angle Equivalence:} For every $\vartheta \in \mathbb{R}$ with $\sin(\vartheta/2) \neq 0$,
+    \begin{equation}
+    N_{\cos\vartheta}(q) = \cos^2(\vartheta/2) \quad \Longleftrightarrow \quad q \in \mathbb{T}^2.
+    \end{equation}
+    \item \textbf{Light-Cone Intersection:} $\mathbb{T}^2 = S^3 \cap \{q \in \widetilde{\mathbb{H}} : N_{-1}(q) = 0\}$.
+    \item \textbf{Steered Split-Idempotent Family:} For every phase $\alpha \in \mathbb{R}$, the elements $e_\pm(\alpha) = \bigl(\tfrac{1}{2},\; 0,\; \pm\tfrac{1}{2}\cos\alpha,\; \pm\tfrac{1}{2}\sin\alpha\bigr) \in \widetilde{\mathbb{H}}$ satisfy $e_\pm(\alpha) \cdot_{-1} e_\pm(\alpha) = e_\pm(\alpha)$, $e_+(\alpha) + e_-(\alpha) = 1$, $e_+(\alpha)\cdot_{-1} e_-(\alpha) = 0$, and $N_{+1}(e_\pm(\alpha)) = \tfrac{1}{2}$, $N_{-1}(e_\pm(\alpha)) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $w^2 + x^2 = 1 - (y^2 + z^2)$ on $S^3$ and $\cos\vartheta = 1 - 2\sin^2(\vartheta/2)$, we compute
+\[
+N_{\cos\vartheta}(q) - \cos^2(\vartheta/2) = 1 - (1 - \cos\vartheta)(y^2 + z^2) - \bigl(1 - \sin^2(\vartheta/2)\bigr) = \sin^2(\vartheta/2)\,\bigl(1 - 2(y^2 + z^2)\bigr).
+\]
+When $\sin(\vartheta/2) \neq 0$, $\sin^2(\vartheta/2) > 0$, so the difference vanishes if and only if $y^2 + z^2 = \tfrac{1}{2}$, which given $N_{+1}(q) = 1$ is equivalent to $w^2 + x^2 = \tfrac{1}{2}$, i.e., $q \in \mathbb{T}^2$. Evaluating at $\vartheta = \pi$ ($\cos\pi = -1$, $\cos(\pi/2)=0$) gives (2). Direct expansion of \eqref{eq:hmul} at $\mu = -1$ with $\cos^2\alpha + \sin^2\alpha = 1$ gives (3) (\texttt{CliffordTorusUniversalHingeAndIdempotents.lean}).
+\end{proof}
+
+\begin{theorem}[Parametric Hopf Fibration --- Module~9]\label{thm:hopf}
+Define the parametric Hopf projection $\mathcal{H}_\mu : \mathbb{H}(\mu) \to \mathbb{R}^3$ by
+\begin{equation}\label{eq:hopf}
+h_1(\mu, q) = (w^2 + x^2) - \mu\,(y^2 + z^2), \qquad h_2(q) = 2(w z + x y), \qquad h_3(q) = 2(x z - w y).
+\end{equation}
+Then for all $\mu \in \mathbb{R}$, $q \in \mathbb{H}(\mu)$, and $\alpha \in \mathbb{R}$:
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Exact Quadratic Hopf Law:} $h_1(\mu, q)^2 + \mu\,\bigl(h_2(q)^2 + h_3(q)^2\bigr) = N_\mu(q)^2$.
+    \item \textbf{Right $U(1)$-Fiber Gauge Invariance:} Setting $u(\alpha) = (\cos\alpha, \sin\alpha, 0, 0)$, $\mathcal{H}_\mu(q \cdot_\mu u(\alpha)) = \mathcal{H}_\mu(q)$.
+    \item \textbf{Clifford Equator Image:} For every $q \in \mathbb{T}^2$, $h_1(\mu, q) = \tfrac{1}{2}(1 - \mu)$ (equator $h_1 = 0$ on $S^2$ at $\mu = +1$, and throat $h_1 = 1$ on the $\mu = -1$ hyperboloid).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Observe that $h_2^2 + h_3^2 = 4\bigl((wz+xy)^2 + (xz-wy)^2\bigr) = 4(w^2+x^2)(y^2+z^2)$ by Brahmagupta--Fibonacci. Therefore,
+\[
+h_1(\mu,q)^2 + \mu(h_2^2 + h_3^2) = \bigl((w^2+x^2) - \mu(y^2+z^2)\bigr)^2 + 4\mu(w^2+x^2)(y^2+z^2) = \bigl((w^2+x^2) + \mu(y^2+z^2)\bigr)^2 = N_\mu(q)^2.
+\]
+Right-multiplying $q$ by $u(\alpha) = \cos\alpha + i\sin\alpha$ rotates $(w,x)$ and $(y,-z)$ by opposing $SO(2)$ angles, preserving $w^2+x^2$, $y^2+z^2$, and the bilinear forms $h_2, h_3$ identically (\texttt{ParametricHopfFibrationSphereConeHyperboloid.lean}).
+\end{proof}
+
+\section{Lie Contraction, Geodesic Jerk, and Constructive $SL(2,\mathbb{R})$ Iwasawa Factorization}\label{sec:lie}
+
+Let $\mathrm{Im}\,\mathbb{H}(\mu) = \{q \in \mathbb{H}(\mu) : q_w = 0\}$ carry the commutator bracket $[u, v]_\mu \coloneqq \tfrac{1}{2}(u \cdot_\mu v - v \cdot_\mu u)$.
+
+\begin{theorem}[Lie Deformation, Geodesic Jerk Trichotomy, and Constructive Iwasawa $KAN$ --- Modules~4, 5, 11, 13]\label{thm:lie}
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{In\"on\"u--Wigner Lie Family:} $(\mathrm{Im}\,\mathbb{H}(\mu), [\cdot,\cdot]_\mu)$ satisfies antisymmetry and the Jacobi identity for all $\mu \in \mathbb{R}$, with $[i, j_\mu]_\mu = k_\mu$, $[j_\mu, k_\mu]_\mu = \mu\,i$, $[k_\mu, i]_\mu = j_\mu$, deforming $\mathfrak{su}(2)$ ($\mu=1$) through $\mathfrak{se}(2)$ ($\mu=0$) to $\mathfrak{sl}(2,\mathbb{R})$ ($\mu=-1$).
+    \item \textbf{Three-Regime Geodesic Exponential \& Third-Order Jerk Diagnostic:} Along unit-speed one-parameter subgroups $\gamma_\mu(t) = \exp_\mu(t\omega)$ ($\omega \in \mathrm{Im}\,\mathbb{H}(\mu)$), the Casimir norm $N_\mu(\gamma_\mu(t)) \equiv 1$ is conserved identically across elliptic ($\cos/\sin$), parabolic ($1 + t\omega$, $\omega^2=0$), and hyperbolic ($\cosh/\sinh$) regimes, and the third derivative (kinematic jerk) satisfies $\dddot{\gamma}_\mu(t) = -\kappa_\mu \dot{\gamma}_\mu(t)$ where $\kappa_\mu = -N_\mu(\omega)\rvert_{w=0}$ distinguishes bounded oscillation ($\kappa_\mu > 0$), affine drift ($\kappa_\mu = 0$), and hyperbolic escape ($\kappa_\mu < 0$).
+    \item \textbf{Constructive $SL(2,\mathbb{R})$ Iwasawa $KAN$ Factorization:} For every $M = \begin{psmallmatrix} a & b \\ c & d \end{psmallmatrix} \in SL(2,\mathbb{R})$ ($ad - bc = 1$), $r = \sqrt{a^2 + c^2} > 0$, and setting
+    \begin{equation}
+    K = \frac{1}{r}\begin{pmatrix} a & -c \\ c & a \end{pmatrix} \in SO(2), \qquad
+    A = \begin{pmatrix} r & 0 \\ 0 & 1/r \end{pmatrix}, \qquad
+    N = \begin{pmatrix} 1 & \frac{ab + cd}{r^2} \\ 0 & 1 \end{pmatrix},
+    \end{equation}
+    we have $\det K = \det A = \det N = 1$ and $M = K A N$ identically, decomposing every unit coquaternion $q \in \widetilde{\mathbb{H}}$ ($N_{-1}(q)=1$) into elliptic rotation, symplectic squeeze, and nilpotent horocycle shear.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In (3), if $a = c = 0$ then $ad - bc = 0 \neq 1$, contradiction; hence $a^2 + c^2 > 0$ and $r = \sqrt{a^2+c^2} > 0$. Multiplying $KAN$ gives top-left $r(a/r) = a$, bottom-left $r(c/r) = c$, top-right $\frac{a(ab+cd)}{r^2} - \frac{c}{r^2} = \frac{a^2 b + c(ad - 1)}{a^2 + c^2} = \frac{a^2 b + c^2 b}{a^2 + c^2} = b$ (using $ad - 1 = bc$), and bottom-right $\frac{c(ab+cd) + a}{a^2+c^2} = \frac{c^2 d + a(1+bc) - abc + abc}{a^2+c^2} = \frac{c^2 d + a^2 d}{a^2+c^2} = d$ (\texttt{IwasawaKANDecompositionSL2R.lean}).
+\end{proof}
+
+\section{Light-Cone Regularization, Phase-Gearshift Control, and Fisher Geometry}\label{sec:tikhonov}
+
+When $\mu < 0$, non-zero coquaternions on the 3D null cone $N_\mu(q) = 0$ possess no classical multiplicative inverse. Rather than inserting discontinuous \texttt{if (abs(N) < tol)} branches, we lift inversion to a total rational operator.
+
+\begin{theorem}[Dipolar Light-Cone Conservation, Phase-Gearshift, and Fisher Cancellation --- Modules~6 \& 14]\label{thm:tikhonov}
+For every $\mu \in \mathbb{R}$, regulator $\varepsilon > 0$, and $q \in \mathbb{H}(\mu)$, define
+\begin{equation}\label{eq:dipinv}
+\mathrm{inv}_{\mu,\varepsilon}(q) \coloneqq \frac{N_\mu(q)}{N_\mu(q)^2 + \varepsilon^2}\,\bar{q}, \qquad
+s_{\mu,\varepsilon}(q) \coloneqq \frac{N_\mu(q)}{N_\mu(q)^2 + \varepsilon^2}.
+\end{equation}
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Uniform Light-Cone Bound (\texttt{0 NaN}):} $|s_{\mu,\varepsilon}(q)| \le \frac{1}{2\varepsilon}$ for all $q \in \mathbb{H}(\mu)$, with $s_{\mu,\varepsilon}(q) = 0$ whenever $N_\mu(q) = 0$.
+    \item \textbf{Exact Tikhonov Partition of Unity:}
+    \begin{equation}
+    q \cdot_\mu \mathrm{inv}_{\mu,\varepsilon}(q) + \left(\frac{\varepsilon^2}{N_\mu(q)^2 + \varepsilon^2},\; 0,\; 0,\; 0\right) = (1, 0, 0, 0).
+    \end{equation}
+    \item \textbf{Dynamic Phase-Gearshift Curvature Control:} For any non-zero gradient/momentum phasor $(u, v) \neq (0,0)$, $\mu_{\mathrm{ctrl}}(u,v) = \frac{u^2 - v^2}{u^2 + v^2} \in [-1, 1]$ smoothly switches $\mathbb{H}(\mu_{\mathrm{ctrl}})$ from hyperbolic saddle-escape ($\mu = -1$ at $u = 0$) through Euclidean drift ($\mu = 0$ at $|u|=|v|$) to spherical convergence ($\mu = +1$ at $v = 0$).
+    \item \textbf{Angular Fisher--Rao Singularity Cancellation:} Under the probability lift $\phi(\theta) = \sin^2(\theta/2) = \frac{1 - \cos\theta}{2} \in [0,1]$, the boundary-divergent Bernoulli Fisher weight $\frac{1}{\phi(1-\phi)}$ cancels identically against $(\phi'(\theta))^2$:
+    \[
+    4\,\phi(\theta)\bigl(1 - \phi(\theta)\bigr) = \sin^2\theta, \qquad \frac{\bigl(\phi'(\theta)\bigr)^2}{\phi(\theta)\bigl(1 - \phi(\theta)\bigr)} \equiv 1 \quad (\sin\theta \neq 0),
+    \]
+    converting singular natural-gradient steps into uniform unit-metric angular geodesic updates.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $(|N_\mu(q)| - \varepsilon)^2 \ge 0$, $2\varepsilon|N_\mu(q)| \le N_\mu(q)^2 + \varepsilon^2$, giving $|s_{\mu,\varepsilon}(q)| \le \frac{1}{2\varepsilon}$. By Theorem~\ref{thm:algebra}(1), $q\cdot_\mu \bar{q} = (N_\mu(q),0,0,0)$, so $(q\cdot_\mu \mathrm{inv}_{\mu,\varepsilon}(q))_w = \frac{N_\mu(q)^2}{N_\mu(q)^2+\varepsilon^2} = 1 - \frac{\varepsilon^2}{N_\mu(q)^2+\varepsilon^2}$. For (4), $4\phi(1-\phi) = (1-\cos\theta)(1+\cos\theta) = 1 - \cos^2\theta = \sin^2\theta$ and $\phi'(\theta) = \tfrac{1}{2}\sin\theta$, so $4(\phi')^2 = \sin^2\theta$ (\texttt{DynamicPhaseGearshiftAndLightConeRegularizer.lean}, \texttt{AngularFisherMetricAndMemoryLyapunov.lean}).
+\end{proof}
+
+\section{Pentagonal Icosian Stratification and 8D Parametric Octonions $\mathbb{O}(\mu_1,\mu_2)$}\label{sec:icosians}
+
+Hurwitz's binary icosahedral group $2I \subset S^3$ of order $120$ (vertices of the regular 4D 600-cell and fundamental group of the Poincar\'e dodecahedral homology sphere $S^3 / 2I$ \cite{poincare1904,coxeter1973}) consists of $8$ signed basis units $(\pm 1, 0, 0, 0)$ (perms), $16$ Hurwitz half-units $(\pm\tfrac{1}{2}, \pm\tfrac{1}{2}, \pm\tfrac{1}{2}, \pm\tfrac{1}{2})$, and $96$ golden icosians formed by even permutations of $(0, \pm\tfrac{1}{2}, \pm\tfrac{\varphi}{2}, \pm\tfrac{\varphi^{-1}}{2})$ where $\varphi = \frac{1+\sqrt{5}}{2}$.
+
+\begin{theorem}[Coquaternionic Stratification of $2I$ and 8D Octonionic Doubling --- Modules~7, 8, 12]\label{thm:icosians}
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Pentagonal Shell Decomposition:} Evaluating the split coquaternion norm $N_{-1}(q) = (w^2+x^2) - (y^2+z^2)$ on all $120$ elements of $2I \subset S^3$ partitions $2I$ into nine exact shells (Figure~\ref{fig:bench}(a)):
+    \begin{equation}
+    N_{-1}(2I) = \left\{-1,\; -\frac{\varphi}{2},\; -\frac{1}{2},\; -\frac{\varphi^{-1}}{2},\; 0,\; +\frac{\varphi^{-1}}{2},\; +\frac{1}{2},\; +\frac{\varphi}{2},\; +1\right\}
+    \end{equation}
+    with exact multiplicities $(4, 16, 16, 16, 16, 16, 16, 16, 4)$, where all $16$ Hurwitz half-units lie simultaneously on $\mathbb{T}^2 \cap \{N_{-1} = 0\}$ and generate the canonical order-$6$ twist $\zeta = (\tfrac{1}{2},\tfrac{1}{2},\tfrac{1}{2},\tfrac{1}{2})$ ($\zeta^3 = -1$, $\zeta^6 = 1$).
+    \item \textbf{Two-Parameter 8D Cayley--Dickson Octonions $\mathbb{O}(\mu_1,\mu_2)$:} Defining $(a,b)\cdot_{\mu_1,\mu_2}(c,d) = \bigl(a\cdot_{\mu_1} c - \mu_2(\bar{d}\cdot_{\mu_1} b),\; d\cdot_{\mu_1} a + b\cdot_{\mu_1} \bar{c}\bigr)$ on $\mathbb{H}(\mu_1)\oplus\mathbb{H}(\mu_1)$ with norm $N_{\mu_1,\mu_2}(a,b) = N_{\mu_1}(a) + \mu_2 N_{\mu_1}(b)$ satisfies:
+    \begin{enumerate}[label=(\alph*)]
+        \item Universal 8-square Degen--Zorn norm multiplicativity $N_{\mu_1,\mu_2}(x y) = N_{\mu_1,\mu_2}(x)\,N_{\mu_1,\mu_2}(y)$ for all $\mu_1,\mu_2 \in \mathbb{R}$;
+        \item Genuine non-associativity $(e_1 e_2)e_4 = -(e_1(e_2 e_4))$ for $\mu_1,\mu_2 \neq 0$;
+        \item Higher 6D Clifford Hinge: on $S^7 = \{N_{1,1}(x)=1\}$, $N_{1,-1}(x) = 0 \iff N_1(a) = \tfrac{1}{2} \land N_1(b) = \tfrac{1}{2}$, i.e., $S^7 \cap \{N_{1,-1}=0\} = S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2})$.
+    \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\section{Zero-Trig, \texttt{sqrt}-Free Skeletal Skinning and 3D Inverse Kinematics}\label{sec:ik}
+
+We now present our central applied contribution: eliminating every transcendental call (\texttt{acos}, \texttt{atan2}, \texttt{sin}, \texttt{cos}), every square root (\texttt{sqrt}, \texttt{rsqrt}), and every singular guard branch (\texttt{if}) from 3D rotor skinning and multi-joint inverse kinematics.
+
+\begin{theorem}[Dipolar Rotor Skinning and Zero-Trig 3D Inverse Kinematics --- Modules~10 \& 15]\label{thm:ik}
+Let $u, v \in \mathbb{R}^3$ be 3D vectors identified with pure quaternions $(0, u), (0, v) \in \mathrm{Im}\,\mathbb{H}(+1)$.
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{\texttt{sqrt}-Free Dipolar Sandwich Action:} For any non-unit blended rotor $q \in \mathbb{H}(\mu)$ and $\varepsilon > 0$, define
+    \begin{equation}\label{eq:sandwich}
+    R_{\mu,\varepsilon}(q, v) \coloneqq \frac{N_\mu(q)}{N_\mu(q)^2 + \varepsilon^2}\,\bigl(q \cdot_\mu (0,v) \cdot_\mu \bar{q}\bigr)_{\mathrm{vec}}.
+    \end{equation}
+    Then $R_{\mu,\varepsilon}(-q, v) = R_{\mu,\varepsilon}(q, v)$ ($SO(3)$ double-cover invariance), $R_{\mu,\varepsilon}(q,v) \in \mathbb{R}^3$ (scalar part vanishes identically), $R_{+1,0}(q,v)$ is an exact 3D isometry independent of $\|q\| > 0$ using \texttt{0 sqrt}, and $R_{\mu,\varepsilon}(0,v) = 0$ (\texttt{0 NaN} at antipodal cancellation $q_0 + q_1 = 0$).
+    \item \textbf{Damped Arithmetic-Mean Bilinear IK Rotor:} For damping $\gamma \neq 0$ and step gain $\eta \in (0, 1]$, define
+    \begin{equation}\label{eq:ikrotor}
+    q_\Delta(\gamma, \eta, u, v) \coloneqq \Bigl(\underbrace{\tfrac{1}{2}\bigl(\|u\|^2 + \|v\|^2\bigr) + u \cdot v + \gamma^2}_{w_\Delta},\;\; \eta\,(u \times v)\Bigr).
+    \end{equation}
+    \begin{enumerate}[label=(\alph*)]
+        \item \emph{Global Sum-of-Squares Positivity:} $w_\Delta = \tfrac{1}{2}\|u + v\|^2 + \gamma^2 \ge \gamma^2 > 0$ for \textbf{all} $u, v \in \mathbb{R}^3$, including exact $180^\circ$ fold-back ($v = -u$) and target coincidence ($v = 0$).
+        \item \emph{Exact 3D Polynomial Alignment:} At $\gamma = 0, \eta = 1$, whenever $\|u\|^2 = \|v\|^2$,
+        \begin{equation}\label{eq:exactalign}
+        q_\Delta(0, 1, u, v)\, (0, u)\, \overline{q_\Delta(0, 1, u, v)} = N_1\bigl(q_\Delta(0,1,u,v)\bigr)\,(0, v)
+        \end{equation}
+        identically in $\mathbb{R}[u_x,u_y,u_z,v_x,v_y,v_z]$.
+    \end{enumerate}
+    \item \textbf{Exact Rational Cayley Step \& Division-Free Newton $S^3$ Polish:} For any tangent half-angle vector $\tau \in \mathbb{R}^3$, the rational Cayley map
+    \begin{equation}\label{eq:cayley}
+    C(\tau) \coloneqq \left(\frac{1 - \|\tau\|^2}{1 + \|\tau\|^2},\;\; \frac{2\tau}{1 + \|\tau\|^2}\right)
+    \end{equation}
+    satisfies $N_1(C(\tau)) = 1$ \textbf{identically} using one scalar division and \texttt{0 sqrt}, while the division-free polynomial polish $P(q) = \tfrac{1}{2}(3 - N_1(q))\,q$ obeys exact quadratic error contraction
+    \begin{equation}\label{eq:newton}
+    1 - N_1(P(q)) = \frac{1}{4}\bigl(1 - N_1(q)\bigr)^2\bigl(4 - N_1(q)\bigr).
+    \end{equation}
+    \item \textbf{Dipolar Soft Joint-Cone Limiter:} For maximum half-angle tangent $\tau_{\max} > 0$, $\mathcal{L}_{\tau_{\max}}(\tau) \coloneqq \frac{\tau_{\max}}{\sqrt{\tau_{\max}^2 + \|\tau\|^2}}\tau$ or its \texttt{sqrt}-free rational Pad\'e form $\mathcal{L}^{\mathrm{rat}}_{\tau_{\max}}(\tau) \coloneqq \frac{\tau_{\max}^2}{\tau_{\max}^2 + \tau_{\max}\|\tau\| \text{ (or } \|\tau\|^2)}\,\tau$: specifically, $\tau_{\mathrm{lim}} = \frac{\tau}{1 + \|\tau\|^2 / \tau_{\max}^2}$ uses \texttt{0 sqrt}/\texttt{0 if} and satisfies $\|\tau_{\mathrm{lim}}\| \le \tfrac{1}{2}\tau_{\max}$ globally, while $\frac{\tau_{\max}^2}{\tau_{\max}^2 + \|\tau\|^2}\tau$ smoothly saturates extreme excursions without clamping corners.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (2a), $\tfrac{1}{2}(\|u\|^2+\|v\|^2) + u\cdot v + \gamma^2 = \tfrac{1}{2}\sum_{i=1}^3 (u_i + v_i)^2 + \gamma^2 \ge \gamma^2 > 0$. For (2b), let $r^2 = \|u\|^2 = \|v\|^2$ and $d = u\cdot v$, so $w_0 = r^2 + d$ and $\omega = u \times v$ with $\|\omega\|^2 = r^4 - d^2 = (r^2-d)(r^2+d)$. Then $N_1(q_\Delta) = (r^2+d)^2 + (r^4-d^2) = 2r^2(r^2+d)$. Meanwhile, the pure quaternion sandwich $(w_0 + \omega)u(w_0 - \omega)$ has vector part
+\[
+(w_0^2 - \|\omega\|^2)u + 2w_0(\omega \times u) + 2(\omega\cdot u)\omega.
+\]
+Since $\omega \cdot u = (u\times v)\cdot u = 0$ and $\omega \times u = (u\times v)\times u = \|u\|^2 v - (u\cdot v)u = r^2 v - d u$, substituting $w_0 = r^2+d$ and $\|\omega\|^2 = r^4-d^2$ gives
+\[
+\bigl((r^2+d)^2 - (r^4-d^2)\bigr)u + 2(r^2+d)(r^2 v - d u) = 2d(r^2+d)u + 2r^2(r^2+d)v - 2d(r^2+d)u = 2r^2(r^2+d)v = N_1(q_\Delta)v.
+\]
+For (3), $N_1(C(\tau)) = \frac{(1-\|\tau\|^2)^2 + 4\|\tau\|^2}{(1+\|\tau\|^2)^2} = \frac{(1+\|\tau\|^2)^2}{(1+\|\tau\|^2)^2} = 1$, and $1 - N_1(P(q)) = 1 - \tfrac{1}{4}(3-N_1)^2 N_1 = \tfrac{1}{4}(4 - 9N_1 + 6N_1^2 - N_1^3) = \tfrac{1}{4}(1-N_1)^2(4-N_1)$ (\texttt{DipolarInverseKinematicsZeroTrig.lean}).
+\end{proof}
+
+\begin{remark}[Deterministic Escape from Exact $180^\circ$ Collinearity]
+When $v = -u \neq 0$, $u \times v = 0$ because the set of $180^\circ$ shortest-arc axes is an entire circle $S^1 \perp u$. Adding the algebraic orthogonal perturbation $\vec{n}_{\mathrm{perp}}(u) = \varepsilon_{\mathrm{ik}}\,(u_y - u_z,\; u_z - u_x,\; u_x - u_y)$ (which satisfies $\vec{n}_{\mathrm{perp}}(u)\cdot u = 0$ identically unless $u_x=u_y=u_z$, handled by $(u_y+u_z, -u_x, -u_x)$) gated smoothly by the collinearity weight $\frac{\gamma^2}{w_\Delta}$ breaks $180^\circ$ symmetry deterministically with \textbf{zero \texttt{if} branches and zero \texttt{sqrt}}, as detailed in Algorithm~1.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{Algorithm 1: Zero-Trig, \texttt{sqrt}-Free, Branchless 3D Dipolar Inverse Kinematics (Per-Chain Sweep)} \\
+\midrule
+\textbf{Inputs:} Joint rest directions $\hat{b}_0,\dots,\hat{b}_{n-1} \in S^2$, bone lengths $\ell_0,\dots,\ell_{n-1} > 0$, current unit joint rotors $q_0,\dots,q_{n-1} \in S^3$, world target $\mathbf{t} \in \mathbb{R}^3$, damping $\gamma^2 = 10^{-4}$, gain $\eta \in (0, 1]$, optional cone bound $\tau_{\max} > 0$. \\
+\textbf{For} sweep $s = 1 \dots K_{\mathrm{iters}}$ \textbf{and} joint $j = n-1$ \textbf{down to} $0$: \\
+\quad 1. Forward-evaluate joint pivot $\mathbf{p}_j$ and end-effector $\mathbf{p}_n$ via pure-polynomial $S^3$ rotor chain (\texttt{0 sqrt}). \\
+\quad 2. Set current effector arm $\mathbf{u} \leftarrow \mathbf{p}_n - \mathbf{p}_j$ and desired target arm $\mathbf{v} \leftarrow \mathbf{t} - \mathbf{p}_j$. \\
+\quad 3. Compute strictly positive dipolar scalar $w_\Delta \leftarrow \tfrac{1}{2}(\|\mathbf{u}\|^2 + \|\mathbf{v}\|^2) + (\mathbf{u}\cdot\mathbf{v}) + \gamma^2 \ge \gamma^2 > 0$. \\
+\quad 4. Compute orthogonal fallback $\mathbf{n}_\perp \leftarrow (u_y - u_z,\; u_z - u_x,\; u_x - u_y) + \tfrac{1}{4}(u_y + u_z, -u_x, -u_x)$ and \\
+\quad\quad $\boldsymbol{\tau} \leftarrow \frac{1}{w_\Delta}\Bigl(\eta\,(\mathbf{u}\times\mathbf{v}) + \frac{\gamma^2}{w_\Delta}(\mathbf{n}_\perp \times \mathbf{u})\Bigr)$ \hfill \emph{(smooth $180^\circ$ symmetry break + auto $1/\|\mathbf{v}\|$ far damping)}. \\
+\quad 5. Convert $\boldsymbol{\tau}$ to parent-local frame via $\bar{Q}_{\mathrm{parent}}$, compose $\Delta q \leftarrow C(\boldsymbol{\tau}) = \bigl(\frac{1-\|\boldsymbol{\tau}\|^2}{1+\|\boldsymbol{\tau}\|^2},\; \frac{2\boldsymbol{\tau}}{1+\|\boldsymbol{\tau}\|^2}\bigr) \in S^3$, \\
+\quad\quad update $q_j \leftarrow \Delta q \cdot_1 q_j$, optionally soft-clamp swing tangent by $\tau_{\max}^2 / (\tau_{\max}^2 + \|\boldsymbol{\tau}_j\|^2)$, and apply one \\
+\quad\quad division-free Newton polish $q_j \leftarrow \tfrac{1}{2}(3 - N_1(q_j))\,q_j$. \\
+\textbf{Hardware Special Function Calls:} \textbf{\texttt{0 sqrt}, \texttt{0 rsqrt}, \texttt{0 acos}, \texttt{0 atan2}, \texttt{0 sin/cos}, \texttt{0 if}, \texttt{0 NaN}.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Industry Comparison and 100,000-Skeleton C++17 Benchmarks}\label{sec:benchmarks}
+
+Figure~\ref{fig:ik} illustrates the three canonical failure modes of classical 3D IK and skinning pipelines resolved by Theorem~\ref{thm:ik}, and Table~\ref{tab:industry} compares per-joint hardware instruction counts across production solvers used in Unreal Engine~5, Unity, Godot~4, ROS MoveIt, and Pinocchio.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_dipolar_zero_trig_ik_and_skinning.pdf}
+\caption{\textbf{Elimination of classical 3D IK and skinning pathologies.} (a) Sweeping a target across the $180^\circ$ antipodal seam triggers a $360^\circ$ discontinuity in Euler \texttt{atan2} IK, whereas the dipolar scalar $w_\Delta = \tfrac{1}{2}\|u+v\|^2 + \gamma^2 > 0$ and Cayley tangent $\|\tau\|$ remain $C^\infty$ smooth. (b) As an unreachable target recedes ($\|v\|/\|u\| \gg 1$), Melax shortest-arc CCD takes unattenuated full steps causing chain jitter, whereas $w_\Delta \propto \|v\|^2$ induces automatic $O(1/\|v\|)$ Levenberg--Marquardt damping in scalar registers. (c) Under $180^\circ$ forearm twist ($w_0 = w_1 = 0.5$), matrix LBS collapses radius to $0\%$, whereas \texttt{sqrt}-free Dipolar Rotor Skinning preserves $100\%$ volume with zero branches.}
+\label{fig:ik}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Per-joint 3D IK step instruction profile and numerical guarantees across industry methods.}
+\label{tab:industry}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+\textbf{3D IK Solver} & \textbf{FMA ALU} & \textbf{DIV} & \textbf{\texttt{sqrt}/\texttt{rsqrt}} & \textbf{Trig} & \textbf{\texttt{if} Branches} & \textbf{$180^\circ$ \& Out-of-Reach Behavior} \\
+\midrule
+Euler / Spherical CCD & $\sim 28$ & 4 & 2 & 4 & $3+$ & Whips $\pm 180^\circ$; \texttt{acos} \texttt{NaN} risk \\
+Melax Quat CCD \cite{melax2000} & $\sim 36$ & 1 & 3 & 0 & 3 & \texttt{if}-patched at $180^\circ$; far-target jitter \\
+FABRIK + Quat Recon \cite{aristidou2011} & $\sim 42$ & 2 & 4 & 0 & $2+$ & Point-only pass; post-hoc twist pass \\
+Jacobian DLS ($6\times 6$) \cite{buss2004} & $\sim 420$ & 12 & 6 & 0 & $6+$ & Smooth, but heavy $O(m^3)$ matrix solve \\
+\textbf{Dipolar Cayley IK (Ours)} & \textbf{46} & \textbf{2} & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{Smooth $180^\circ$, auto LM damp, \texttt{0 NaN}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_icosian_shells_and_100k_benchmarks.pdf}
+\caption{\textbf{Icosian shell spectrum and native 100,000-skeleton C++17/OpenMP throughput.} (a) Exact multiplicity histogram $(4, 16, 16, 16, 16, 16, 16, 16, 4)$ of the split coquaternion norm $N_{-1}$ across Hurwitz's 120 binary icosahedral units $2I \subset S^3$. (b) Measured multi-core C++17 throughput (\texttt{benchmarks/bench\_100k\_skeletons.cpp}): $2.38\times$ faster pose blending ($778\,\mathrm{M}$ ops/s) and $3.73\times$ faster 3D IK ($2,072\,\mathrm{M}$ joint steps/s).}
+\label{fig:bench}
+\end{figure}
+
+To quantify real-world silicon performance free of interpreter overhead, we benchmarked $100,000$ 64-bone skeletons ($6.4\times 10^6$ pose blends) and $100,000$ 5-joint 3D robotic arms ($2.0\times 10^6$ joint updates) in compiled C++17 (\texttt{benchmarks/bench\_100k\_skeletons.cpp}, \texttt{-O3 -fopenmp}, Figure~\ref{fig:bench}(b) and Table~\ref{tab:cpp}):
+\begin{itemize}[leftmargin=1.8em]
+    \item \textbf{Pose Blending ($2.38\times$ speedup):} Replacing transcendental \texttt{SLERP} ($19.57\,\mathrm{ms}$, $327\,\mathrm{M}$ blends/s) with chordal dipolar combination plus two division-free Newton $S^3$ polishes completes in $\mathbf{8.22\,\mathrm{ms}}$ ($\mathbf{778\,\mathrm{M}}$ blends/s).
+    \item \textbf{3D Inverse Kinematics ($3.73\times$ speedup):} Replacing Melax's \texttt{sqrt}/branch-guarded CCD ($3.60\,\mathrm{ms}$, $556\,\mathrm{M}$ steps/s) with Algorithm~1 completes in $\mathbf{0.97\,\mathrm{ms}}$ ($\mathbf{2.072 \times 10^9}$ joint steps/s), eliminating Special Function Unit stalls and enabling warp-coherent SIMD/GPU execution.
+    \item \textbf{Adversarial Torture Suite:} Across $5,000$ consecutive steps sweeping directly through exact $180^\circ$ fold-back and $3\times$ out-of-reach targets, Algorithm~1 executes $\mathbf{0}$ \texttt{sqrt} calls (vs.\ $34,993$ in Melax CCD), $\mathbf{0}$ branches, and $\mathbf{0}$ \texttt{NaN}s while maintaining unit-sphere fidelity $\max |1 - N_1(q)| = 4.44 \times 10^{-16}$.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Compiled C++17/OpenMP benchmark on 100,000 rigs (\texttt{benchmarks/bench\_100k\_skeletons.cpp}).}
+\label{tab:cpp}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Workload (100,000 Rigs)} & \textbf{Classical Baseline} & \textbf{Dipolar Rational (Ours)} & \textbf{Speedup / Precision} \\
+\midrule
+$6.4\,\mathrm{M}$ Skeletal Pose Blends & $19.57\,\mathrm{ms}$ ($327\,\mathrm{M}$/s) & $\mathbf{8.22\,\mathrm{ms}}$ ($\mathbf{778\,\mathrm{M}}$/s) & $\mathbf{2.38\times}$ (\texttt{0 acos/sin/sqrt}) \\
+$2.0\,\mathrm{M}$ 3D IK Joint Updates & $3.60\,\mathrm{ms}$ ($556\,\mathrm{M}$/s) & $\mathbf{0.97\,\mathrm{ms}}$ ($\mathbf{2,072\,\mathrm{M}}$/s) & $\mathbf{3.73\times}$ (\texttt{0 sqrt}, \texttt{0 if}) \\
+5k-Step $180^\circ$ \& $3\times$ Reach Torture & $34,993$ \texttt{sqrt}, $8$ \texttt{if} & $\mathbf{0}$ \texttt{sqrt}, $\mathbf{0}$ \texttt{if}, $\mathbf{0}$ \texttt{NaN} & $|1 - N_1(q)| \le 4.44\times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification Architecture in Lean~4}\label{sec:lean}
+
+All definitions and theorems in Sections~\ref{sec:algebra}--\ref{sec:ik} have been formalized in Lean~4 (v4.36.0) over Mathlib4 \cite{mathlib2020,moura2021} (`lake build`, 4,860 build jobs, \texttt{autoImplicit = false}, \texttt{0 sorry}). Table~\ref{tab:lean} maps each mathematical component to its machine-checked module in \texttt{lean\_project/CoquaternionPhaseGeometry/}. A compile-time \texttt{\#guard\_msgs in \#print axioms coquaternion\_phase\_unification\_synthesis} check in \texttt{CoquaternionPhaseSynthesis.lean} locks the axiom footprint strictly to Lean's three foundational axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero custom axioms or unfinished proof obligations.
+
+\paragraph{What Lean~4 Formalizes and What Remains Empirical.}
+In plain language, Lean~4 acts as an uncompromising deductive rule checker over exact real and complex numbers ($\mathbb{R}, \mathbb{C}$): it certifies with 100\% logical certainty that $\mathbb{H}(\mu)$ is associative with multiplicative norm $N_\mu(pq)=N_\mu(p)N_\mu(q)$, that the Clifford Torus $\mathbb{T}^2 \subset S^3$ is the unique half-angle hinge, that our constructive Iwasawa $KAN$ factorization multiplies back to $M \in SL(2,\mathbb{R})$, that the dipolar light-cone inverse is globally bounded by $\frac{1}{2\varepsilon}$ and satisfies exact Tikhonov unity, and that our zero-trig IK rotor aligns 3D unit vectors with strictly positive scalar part $w_\Delta \ge \gamma^2 > 0$ even at $180^\circ$. Conversely, Lean~4 does \emph{not} formalize physical GPU/CPU hardware pipelines, warp scheduling, cache hierarchies, or millisecond wall-clock execution times; those silicon throughput gains ($2.38\times$ skinning and $3.73\times$ 3D IK) are verified empirically by the C++17/OpenMP benchmarks and cross-platform GLSL/HLSL/WGSL/CUDA shaders. This repository forms the 4D pillar of the unified \texttt{dipolar-geometry} archive (\url{https://github.com/airoman/dipolar-geometry}).
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\caption{Complete inventory of the 16 machine-verified Lean~4 modules (\texttt{0 sorry}, 4,860 Lake jobs).}
+\label{tab:lean}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{\#} & \textbf{Lean~4 Module (\texttt{CoquaternionPhaseGeometry/})} & \textbf{Principal Certified Theorems} \\
+\midrule
+1 & \texttt{PhaseModulatedQuaternionAlgebra.lean} & \texttt{mul\_assoc\_all}, \texttt{normSq\_mul}, \texttt{three\_regime\_unification} \\
+2 & \texttt{CliffordTorusUniversalHingeAndIdempotents.lean} & \texttt{unitS3\_normSq\_eq\_halfAngleCosSq\_iff\_cliffordTorus} \\
+3 & \texttt{CoquaternionMatrix2x2AndBiquaternionBridge.lean} & \texttt{ofRealMat2\_toRealMat2}, \texttt{det\_toComplexMat2\_eq\_normSq} \\
+4 & \texttt{GeodesicExponentialCasimirAndJerkTrichotomy.lean} & \texttt{hyperbolicGeodesic\_unit\_norm}, \texttt{geodesic\_jerk\_velocity\_trichotomy} \\
+5 & \texttt{LieAlgebraDeformationAndIwasawaSL2R.lean} & \texttt{lieBracket\_jacobi}, \texttt{moebius\_preserves\_upper\_half\_plane} \\
+6 & \texttt{DynamicPhaseGearshiftAndLightConeRegularizer.lean} & \texttt{dipolarLightConeScale\_abs\_le}, \texttt{dipolarPhaseQuatInv\_tikhonov\_conservation} \\
+7 & \texttt{OctonionicCayleyDicksonAndHigherCliffordS7.lean} & \texttt{PhaseOct.normSq\_mul}, \texttt{splitOctonion\_lightCone\_on\_S7\_iff\_balanced\_S3xS3} \\
+8 & \texttt{IcosianGamma120AndPentagonalStratification.lean} & \texttt{hurwitzUnit\_on\_cliffordTorus\_and\_lightCone}, \texttt{goldenIcosians\_shells} \\
+9 & \texttt{ParametricHopfFibrationSphereConeHyperboloid.lean} & \texttt{parametric\_hopf\_quadratic\_identity}, \texttt{hopf\_right\_phase\_invariance} \\
+10 & \texttt{BranchlessRotorKinematicsNoWrapNoGimbal.lean} & \texttt{halfTurn\_180\_smooth\_polynomial}, \texttt{dipolarRotorAction\_safe\_on\_lightCone} \\
+11 & \texttt{IwasawaKANDecompositionSL2R.lean} & \texttt{det\_iwasawa\_factors}, \texttt{sl2r\_explicit\_iwasawa\_decomposition} \\
+12 & \texttt{PoincareDodecahedralSpaceAndPentagonalTwist.lean} & \texttt{unitS3\_group\_closure}, \texttt{hurwitz\_canonical\_order\_six\_and\_cyclic\_perm} \\
+13 & \texttt{PisotBinetPadovanAndSundmanBounce.lean} & \texttt{det\_fibMatrix\_pow}, \texttt{sundmanBounce\_strictly\_pos\_even\_and\_hyperbolic} \\
+14 & \texttt{AngularFisherMetricAndMemoryLyapunov.lean} & \texttt{hasDerivAt\_fisherLift\_and\_metric\_cancellation}, \texttt{memory\_lyapunov} \\
+15 & \texttt{DipolarInverseKinematicsZeroTrig.lean} & \texttt{ikAlignRotor\_exact\_3d\_alignment}, \texttt{cayley\_unit}, \texttt{newton\_polish} \\
+16 & \texttt{CoquaternionPhaseSynthesis.lean} & \texttt{coquaternion\_phase\_unification\_synthesis} (\texttt{0 sorry}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+By unifying $\mathbb{H}$, $\mathbb{H}_0$, and $\widetilde{\mathbb{H}}$ into the single associative algebra $\mathbb{H}(\mu)$ anchored on the Clifford Torus $\mathbb{T}^2 \subset S^3$ and pairing rational Cayley--Newton $S^3$ projection with dipolar Tikhonov regularization, we eliminate transcendental, square-root, and conditional branch bottlenecks across 3D skeletal skinning, multi-joint inverse kinematics, and Lorentz/symplectic rotor integration. Our companion investigation extends the 8D Cayley--Dickson doubling $\mathbb{O}(\mu_1,\mu_2)$ of Module~7 to full Moufang loop kinematics, $S^3\hookrightarrow S^7 \to S^4$ Hopf fibrations, $E_8$ lattice quantization, and 16D sedenion zero-divisor regularization.
+
+\begin{thebibliography}{25}
+\bibitem{hamilton1844} W.~R.~Hamilton, \emph{On Quaternions; or on a new System of Imaginaries in Algebra}, Phil.\ Mag.\ \textbf{25}(163), 10--13 (1844).
+\bibitem{cayley1845} A.~Cayley, \emph{On certain results relating to quaternions}, Phil.\ Mag.\ \textbf{26}(171), 141--145 (1845).
+\bibitem{cockle1849} J.~Cockle, \emph{On Systems of Algebra involving more than one Imaginary}, Phil.\ Mag.\ \textbf{35}(238), 434--437 (1849).
+\bibitem{clifford1873} W.~K.~Clifford, \emph{Preliminary Sketch of Biquaternions}, Proc.\ London Math.\ Soc.\ \textbf{4}, 381--395 (1873).
+\bibitem{hurwitz1898} A.~Hurwitz, \emph{\"Uber die Composition der quadratischen Formen von beliebig vielen Variabeln}, Nachr.\ Ges.\ Wiss.\ G\"ottingen, 309--316 (1898).
+\bibitem{poincare1904} H.~Poincar\'e, \emph{Cinqui\`eme compl\'ement \`a l'analysis situs}, Rend.\ Circ.\ Mat.\ Palermo \textbf{18}, 45--110 (1904).
+\bibitem{hopf1931} H.~Hopf, \emph{\"Uber die Abbildungen der dreidimensionalen Sph\"are auf die Kugelfl\"ache}, Math.\ Ann.\ \textbf{104}, 637--665 (1931).
+\bibitem{tikhonov1943} A.~N.~Tikhonov, \emph{On the stability of inverse problems}, Dokl.\ Akad.\ Nauk SSSR \textbf{39}(5), 195--198 (1943).
+\bibitem{iwasawa1949} K.~Iwasawa, \emph{On some types of topological groups}, Ann.\ of Math.\ \textbf{50}(3), 507--558 (1949).
+\bibitem{inonu1953} E.~In\"on\"u and E.~P.~Wigner, \emph{On the Contraction of Groups and Their Representations}, PNAS \textbf{39}(6), 510--524 (1953).
+\bibitem{penrose1955} R.~Penrose, \emph{A generalized inverse for matrices}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{51}(3), 406--413 (1955).
+\bibitem{coxeter1973} H.~S.~M.~Coxeter, \emph{Regular Polytopes}, 3rd ed., Dover Publications (1973).
+\bibitem{shoemake1985} K.~Shoemake, \emph{Animating rotation with quaternion curves}, ACM SIGGRAPH Comput.\ Graph.\ \textbf{19}(3), 245--254 (1985).
+\bibitem{nakamura1986} Y.~Nakamura and H.~Hanafusa, \emph{Inverse kinematic solutions with singularity robustness for robot manipulator control}, ASME J.\ Dyn.\ Syst.\ Meas.\ Control \textbf{108}(3), 163--171 (1986).
+\bibitem{wang1991} L.-C.~T.~Wang and C.~C.~Chen, \emph{A combined optimization method for solving the inverse kinematics problems of mechanical manipulators}, IEEE Trans.\ Robot.\ Autom.\ \textbf{7}(4), 489--499 (1991).
+\bibitem{amari1998} S.-I.~Amari, \emph{Natural gradient works efficiently in learning}, Neural Comput.\ \textbf{10}(2), 251--276 (1998).
+\bibitem{melax2000} S.~Melax, \emph{The shortest arc quaternion}, in \emph{Game Programming Gems}, Charles River Media, 214--218 (2000).
+\bibitem{baez2002} J.~C.~Baez, \emph{The Octonions}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{39}(2), 145--205 (2002).
+\bibitem{buss2004} S.~R.~Buss, \emph{Introduction to inverse kinematics with Jacobian transpose, pseudoinverse and damped least squares methods}, IEEE J.\ Robot.\ Autom.\ Survey, 1--19 (2004).
+\bibitem{kavan2008} L.~Kavan, S.~Collins, J.~\v{Z}\'ara, and C.~O'Sullivan, \emph{Geometric skinning with approximate dual quaternion blending}, ACM Trans.\ Graph.\ \textbf{27}(4), 105 (2008).
+\bibitem{selig2005} J.~M.~Selig, \emph{Geometric Fundamentals of Robotics}, 2nd ed., Springer (2005).
+\bibitem{aristidou2011} A.~Aristidou and J.~Lasenby, \emph{FABRIK: A fast, iterative solver for the Inverse Kinematics problem}, Graph.\ Models \textbf{73}(5), 243--260 (2011).
+\bibitem{mathlib2020} The mathlib Community, \emph{The Lean Mathematical Library}, Proc.\ ACM SIGPLAN CPP, 367--381 (2020).
+\bibitem{moura2021} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 Theorem Prover and Programming Language}, CADE-28, LNCS \textbf{12699}, Springer, 625--635 (2021).
+\bibitem{ramirez2026} M.~M.~Ram\'irez Tamayo, \emph{Dipolar Regularization of Classical Indeterminacies and Singularities}, Zenodo, DOI: \texttt{10.5281/zenodo.24639842} (2026).
+\end{thebibliography}
+
+\end{document}
