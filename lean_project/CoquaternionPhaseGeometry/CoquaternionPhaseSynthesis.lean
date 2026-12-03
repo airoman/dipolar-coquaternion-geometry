@@ -67,6 +67,22 @@ theorem coquaternion_phase_unification_synthesis
            (rationalSphereStep_bounded_and_quadratic_convergence q).2.2⟩⟩
 
 /--
+info: 'CoquaternionPhaseGeometry.cliffordTorus_iff_unitS3_and_coquatNullCone' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms cliffordTorus_iff_unitS3_and_coquatNullCone
+
+/--
+info: 'CoquaternionPhaseGeometry.rationalSphereStep_bounded_and_quadratic_convergence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms rationalSphereStep_bounded_and_quadratic_convergence
+
+/--
 info: 'CoquaternionPhaseGeometry.coquaternion_phase_unification_synthesis' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
