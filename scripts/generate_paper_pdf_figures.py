@@ -412,37 +412,44 @@ def build_fig3():
         c.rect(cx - bw * 0.5, top, bw, bot - top, fill=col, stroke="#1e293b", lw=0.7)
         c.text(cx, top - 4, str(cnt), size=7.8, bold=True, align="center", color="#0f172a")
 
-    # Panel (b): C++17/OpenMP 100k-Skeleton Benchmarks
+    # Panel (b): C++17/OpenMP 100k-Skeleton Benchmarks (15-trial median, Ryzen 7 7700X)
     px2, py2, pw2, ph2 = 428, 28, 316, 165
     mx2, my2 = draw_axes_box(
         c, px2, py2, pw2, ph2,
-        "(b) Compiled C++17/OpenMP Throughput (100,000 Rigs)",
-        "Benchmark Workload (g++ -O3 -fopenmp)",
+        "(b) C++17/OpenMP Median Throughput (15 Trials, 16T)",
+        "Workload (Ryzen 7 7700X, GCC 15.2 -O3 -march=native)",
         "M ops/s",
-        [(0.5, "6.4M Pose Blends"), (1.5, "2.0M 3D IK Joint Steps")],
-        [(0, "0"), (500, "500"), (1000, "1000"), (1500, "1500"), (2000, "2000")],
-        0.0, 2.0, 0.0, 2450.0
+        [(0.5, "6.4M Blends"), (1.5, "2.0M 3D IK"), (2.5, "4.0M Skinning")],
+        [(0, "0"), (300, "300"), (600, "600"), (900, "900"), (1200, "1200")],
+        0.0, 3.0, 0.0, 1320.0
     )
-    bw2 = 42.0
-    # Group 1: Pose Blends (327 vs 778)
+    bw2 = 30.0
+    # Group 1: Pose Blends (422 vs 806 -> 1.91x vs SLERP)
     g1x = mx2(0.5)
-    c.rect(g1x - bw2 - 3, my2(327), bw2, my2(0) - my2(327), fill="#94a3b8", stroke="#1e293b", lw=0.8)
-    c.text(g1x - bw2 * 0.5 - 3, my2(327) - 5, "327 M/s", size=7.5, align="center", color="#334155")
-    c.rect(g1x + 3, my2(778), bw2, my2(0) - my2(778), fill="#059669", stroke="#1e293b", lw=0.8)
-    c.text(g1x + bw2 * 0.5 + 3, my2(778) - 5, "778 M/s (2.38x)", size=7.5, bold=True, align="center", color="#065f46")
+    c.rect(g1x - bw2 - 2, my2(422), bw2, my2(0) - my2(422), fill="#94a3b8", stroke="#1e293b", lw=0.8)
+    c.text(g1x - bw2 * 0.5 - 2, my2(422) - 4, "422", size=7.0, align="center", color="#334155")
+    c.rect(g1x + 2, my2(806), bw2, my2(0) - my2(806), fill="#059669", stroke="#1e293b", lw=0.8)
+    c.text(g1x + bw2 * 0.5 + 2, my2(806) - 4, "806 (1.91x)", size=6.9, bold=True, align="center", color="#065f46")
 
-    # Group 2: 3D IK (556 vs 2072)
+    # Group 2: 3D IK (809 vs 1063 -> 1.31x vs Melax)
     g2x = mx2(1.5)
-    c.rect(g2x - bw2 - 3, my2(556), bw2, my2(0) - my2(556), fill="#94a3b8", stroke="#1e293b", lw=0.8)
-    c.text(g2x - bw2 * 0.5 - 3, my2(556) - 5, "556 M/s", size=7.5, align="center", color="#334155")
-    c.rect(g2x + 3, my2(2072), bw2, my2(0) - my2(2072), fill="#059669", stroke="#1e293b", lw=0.8)
-    c.text(g2x + bw2 * 0.5 + 3, my2(2072) - 5, "2,072 M/s (3.73x)", size=7.5, bold=True, align="center", color="#065f46")
+    c.rect(g2x - bw2 - 2, my2(809), bw2, my2(0) - my2(809), fill="#94a3b8", stroke="#1e293b", lw=0.8)
+    c.text(g2x - bw2 * 0.5 - 2, my2(809) - 4, "809", size=7.0, align="center", color="#334155")
+    c.rect(g2x + 2, my2(1063), bw2, my2(0) - my2(1063), fill="#059669", stroke="#1e293b", lw=0.8)
+    c.text(g2x + bw2 * 0.5 + 2, my2(1063) - 4, "1063 (1.31x)", size=6.9, bold=True, align="center", color="#065f46")
 
-    c.rect(px2 + 8, py2 + 8, 178, 32, fill="#ffffff", stroke="#cbd5e1", lw=0.6)
-    c.rect(px2 + 14, py2 + 14, 10, 7, fill="#94a3b8", stroke="#1e293b", lw=0.5)
-    c.text(px2 + 28, py2 + 20, "Classical Baseline (SLERP / Melax)", size=7.0)
-    c.rect(px2 + 14, py2 + 26, 10, 7, fill="#059669", stroke="#1e293b", lw=0.5)
-    c.text(px2 + 28, py2 + 32, "Dipolar Zero-Trig Rational (Ours)", size=7.0, bold=True, color="#065f46")
+    # Group 3: 4-Bone Skinning (593 vs 791 -> 1.33x iso-functional vs NLERP-sqrt)
+    g3x = mx2(2.5)
+    c.rect(g3x - bw2 - 2, my2(593), bw2, my2(0) - my2(593), fill="#94a3b8", stroke="#1e293b", lw=0.8)
+    c.text(g3x - bw2 * 0.5 - 2, my2(593) - 4, "593", size=7.0, align="center", color="#334155")
+    c.rect(g3x + 2, my2(791), bw2, my2(0) - my2(791), fill="#059669", stroke="#1e293b", lw=0.8)
+    c.text(g3x + bw2 * 0.5 + 2, my2(791) - 4, "791 (1.33x)", size=6.9, bold=True, align="center", color="#065f46")
+
+    c.rect(px2 + 8, py2 + 6, 198, 30, fill="#ffffff", stroke="#cbd5e1", lw=0.6)
+    c.rect(px2 + 13, py2 + 12, 9, 6, fill="#94a3b8", stroke="#1e293b", lw=0.5)
+    c.text(px2 + 26, py2 + 17, "Baseline (SLERP / Melax / NLERP-sqrt)", size=6.7)
+    c.rect(px2 + 13, py2 + 23, 9, 6, fill="#059669", stroke="#1e293b", lw=0.5)
+    c.text(px2 + 26, py2 + 28, "Dipolar Zero-Trig Rational (0 sqrt, 0 if)", size=6.7, bold=True, color="#065f46")
 
     c.save(os.path.join(OUT_DIR, "fig3_icosian_shells_and_100k_benchmarks"))
 
