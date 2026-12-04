@@ -117,7 +117,7 @@ satisfying exact associativity, universal norm multiplicativity $`N_\mu(pq) = N_
 | **12** | `PoincareDodecahedralSpaceAndPentagonalTwist.lean` | $`S^3`$ group closure, order-6 Hurwitz cycle $`h^3 = -1`$, & pentagonal polynomial $`4(\varphi/2)^2 - 2(\varphi/2) - 1 = 0`$ |
 | **13** | `PisotBinetPadovanAndSundmanBounce.lean` | Fibonacci–Cassini $`\det(Q^n) = (-1)^n`$, Padovan cubic $`\Delta = -23 < 0`$, & Sundman bounce $`a(\tau) \ge a_0 > 0`$ |
 | **14** | `AngularFisherMetricAndMemoryLyapunov.lean` | Exact Fisher–Rao boundary cancellation $`4\phi(1-\phi) = \sin^2\theta`$ & non-Markovian memory Lyapunov law |
-| **15** | `DipolarInverseKinematicsZeroTrig.lean` | Zero-trig 3D IK rotor $`q_\Delta u \bar{q}_\Delta = N_1(q_\Delta)v`$, quadratic `S³` attractor $`\frac{2}{1+N_1}q`$, & soft-cone limiter |
+| **15** | `DipolarInverseKinematicsZeroTrig.lean` | Zero-trig 3D IK $`q_\Delta u \bar{q}_\Delta = N_1(q_\Delta)v`$, **exact $`180^\circ`$ antipodal `iff` equatorial classification & canonical `SO(3)` vanishing obstruction**, & **`2^K` double-exponential `S³` contraction (`∀ K : ℕ`)** |
 | **16** | `CoquaternionPhaseSynthesis.lean` | Unified 16-module synthesis theorem & `#print axioms` verification |
 
 ```bash
@@ -136,12 +136,12 @@ python3 scripts/generate_coquaternion_animations.py
 ## 6. Core Geometric, Kinematic & GPU Series (`0 sorry` in Lean 4)
 
 - **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(Umbrella Monograph, Focused 3D/6DoF Kinematics Paper & Kernels)* — Inductive $`2^k`$-D Cayley–Dickson tower, variational uniqueness & $`k=2\to 3\to 4`$ phase-transition classification, universal $`2^{k+1}`$-D Clifford Hinges, IEEE-754 precision rules, and CPU/Vulkan GPU benchmarks (**10 Lean 4 modules**; full hardware protocol in [`BENCHMARK_PROTOCOL.md`](https://github.com/airoman/dipolar-geometry/blob/main/docs/BENCHMARK_PROTOCOL.md) and focused kinematics paper [`ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf`](https://github.com/airoman/dipolar-geometry/blob/main/papers/ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf)).
-- **[`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry)** — Direct 8D lifting of this library to $`\mathbb{O}(\mu_1,\mu_2)`$, compact planetary 6DoF bi-rotors on $`S^3\times S^3 \subset S^7`$ (`2.47×` CPU, `1.45×` / `297.7 Gpose/s` Vulkan GPU), $`O(8)`$ $`E_8`$ Quantization (`5.24×` CPU, `11.78×` / `12.37 Gvec/s` Vulkan GPU), and 16D Sedenion Shield (`16` Lean 4 modules).
-- **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** — Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute library, WebGL2 playground, and `RTX 5060 Ti` Vulkan `1.4` compute benchmark.
+- **[`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry)** — Direct 8D lifting of this library to $`\mathbb{O}(\mu_1,\mu_2)`$, compact planetary 6DoF `SE(3)` bi-rotors on $`S^3\times S^3 \subset S^7`$ (`2.47×` CPU, `1.45×` dGPU / `1.41×` iGPU Vulkan), $`O(8)`$ $`E_8`$ Quantization (`5.24×` CPU, `11.95×` dGPU / `21.30×` iGPU Vulkan), and 16D Sedenion Shield (`16` Lean 4 modules).
+- **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** — Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute library, WebGL2 playground, and cross-vendor `RTX 5060 Ti` dGPU + `AMD Radeon` iGPU Vulkan `1.4` compute benchmark.
 - **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** (DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) — 1D–2D analytic regularization foundations (`16` Lean 4 modules).
 
 <details>
 <summary><b>Standalone Pure-Mathematics Formalization Appendices in Lean 4</b></summary>
 
-- [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811), `11` modules) · [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170), `42` modules) · [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898), `9` Hilbert/phase modules).
+- [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811), `12` modules) · [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170), `42` modules) · [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898), `9` Hilbert/phase modules).
 </details>

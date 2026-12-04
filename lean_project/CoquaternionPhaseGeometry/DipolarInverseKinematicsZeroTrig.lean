@@ -189,4 +189,107 @@ theorem newtonSpherePolish_quadratic_residual (q : PhaseQuat) :
   dsimp [newtonSpherePolish, smul, normSq]
   ring
 
+/-! ### Spin Double-Cover Homomorphism (`∀ μ : ℝ`), Exact Antipodal `180°` Obstruction (`iff`), & `2^K` Contraction -/
+
+/-- Universal `Spin(3)` / `Spin⁺(1,2)` Sandwich Group Homomorphism (`∀ μ : ℝ`):
+    `Ad_μ(p *_μ q)(v) = Ad_μ(p)(Ad_μ(q)(v))`. -/
+theorem adjointAction_mul_homomorphism (μ : ℝ) (p q v : PhaseQuat) :
+    adjointAction μ (mul μ p q) v = adjointAction μ p (adjointAction μ q v) := by
+  ext <;> dsimp [adjointAction, mul, conj] <;> ring
+
+/-- **Exact `180°` Antipodal Rotor Classification (`iff`) & Canonical `SO(3)` Vanishing Obstruction:**
+    For ANY nonzero pure 3-vector `u` (`u.w = 0`, `0 < normSq 1 u`) and ANY quaternion `q ∈ ℍ`:
+    1. Exact `iff` equatorial characterization: `adjointAction 1 q u = smul (-normSq 1 q) u` holds
+       **if and only if** `q.w = 0 ∧ vecDot q u = 0` (the rotor axis must lie strictly on the `S¹`
+       equator orthogonal to `u`, with zero scalar part).
+    2. **Canonical / Collinear Axis Vanishing Obstruction:** Every rotor `q` aligned antipodally
+       (`adjointAction 1 q u = smul (-normSq 1 q) u`) whose vector part lies in `span{u}`
+       (`(q.x, q.y, q.z) = c • (u.x, u.y, u.z)` — covering every `SO(3)`-equivariant rational/polynomial
+       formula evaluated at `(u, -u)`) **must vanish identically** (`q = zero`, `normSq 1 q = 0`),
+       proving why unregularized `q / √N₁(q)` hits `0 / 0 = NaN` at `180°`! -/
+theorem antipodal_rotor_iff_equatorial_and_span_obstruction
+    (u : PhaseQuat) (hu : u.w = 0) (hu_pos : 0 < normSq 1 u) :
+    (∀ q : PhaseQuat,
+      adjointAction 1 q u = smul (-normSq 1 q) u ↔ (q.w = 0 ∧ vecDot q u = 0)) ∧
+    (∀ (q : PhaseQuat) (c : ℝ),
+      adjointAction 1 q u = smul (-normSq 1 q) u →
+      q.x = c * u.x → q.y = c * u.y → q.z = c * u.z →
+      q = zero) := by
+  have hu_len : normSq 1 u = u.x ^ 2 + u.y ^ 2 + u.z ^ 2 := by
+    dsimp [normSq]; rw [hu]; ring
+  have hchar : ∀ q : PhaseQuat,
+      adjointAction 1 q u = smul (-normSq 1 q) u ↔ (q.w = 0 ∧ vecDot q u = 0) := by
+    intro q
+    constructor
+    · intro hant
+      have hx := congr_arg PhaseQuat.x hant
+      have hy := congr_arg PhaseQuat.y hant
+      have hz := congr_arg PhaseQuat.z hant
+      dsimp [adjointAction, mul, conj, smul, normSq] at hx hy hz
+      rw [hu] at hx hy hz
+      have hsos : 2 * q.w ^ 2 * normSq 1 u + 2 * (vecDot q u) ^ 2 = 0 := by
+        rw [hu_len]; dsimp [vecDot]
+        linear_combination u.x * hx + u.y * hy + u.z * hz
+      have hqw : q.w = 0 := by
+        by_contra hne
+        have hqw2_pos : 0 < q.w ^ 2 := sq_pos_of_ne_zero hne
+        have hpos1 : 0 < 2 * q.w ^ 2 * normSq 1 u := by positivity
+        nlinarith [sq_nonneg (vecDot q u)]
+      have hdot2 : (vecDot q u) ^ 2 = 0 := by
+        rw [hqw] at hsos; nlinarith
+      exact ⟨hqw, sq_eq_zero_iff.mp hdot2⟩
+    · rintro ⟨hqw, hdot⟩
+      dsimp [vecDot] at hdot
+      ext
+      · dsimp [adjointAction, mul, conj, smul, normSq]; rw [hu]; ring
+      · dsimp [adjointAction, mul, conj, smul, normSq]; rw [hu, hqw]
+        linear_combination 2 * q.x * hdot
+      · dsimp [adjointAction, mul, conj, smul, normSq]; rw [hu, hqw]
+        linear_combination 2 * q.y * hdot
+      · dsimp [adjointAction, mul, conj, smul, normSq]; rw [hu, hqw]
+        linear_combination 2 * q.z * hdot
+  refine ⟨hchar, ?_⟩
+  intro q c hant hqx hqy hqz
+  have ⟨hqw, hdot⟩ := (hchar q).mp hant
+  have hc_mul : c * normSq 1 u = 0 := by
+    rw [hu_len]; dsimp [vecDot] at hdot
+    rw [hqx, hqy, hqz] at hdot
+    linarith [show c * u.x * u.x + c * u.y * u.y + c * u.z * u.z =
+      c * (u.x ^ 2 + u.y ^ 2 + u.z ^ 2) by ring]
+  have hc0 : c = 0 := (mul_eq_zero.mp hc_mul).resolve_right (ne_of_gt hu_pos)
+  ext
+  · exact hqw
+  · simp [hqx, hc0, zero]
+  · simp [hqy, hc0, zero]
+  · simp [hqz, hc0, zero]
+
+/-- **Double-Exponential `2^K` Unit-Sphere Contraction of Iterated `rationalSphereStep` (`∀ K : ℕ`):**
+    For EVERY `K : ℕ` and EVERY `q : PhaseQuat` in `ℝ⁴`, `K` iterations of the `sqrt`-free Padé step
+    satisfy `|1 - N₁(S^[K](q))| ≤ |1 - N₁(q)|^(2^K)`! -/
+theorem rationalSphereStep_iterated_double_exponential (K : ℕ) (q : PhaseQuat) :
+    |1 - normSq 1 (rationalSphereStep^[K] q)| ≤ |1 - normSq 1 q| ^ (2 ^ K) := by
+  induction K with
+  | zero =>
+    simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    set x := rationalSphereStep^[k] q
+    have hstep := (rationalSphereStep_bounded_and_quadratic_convergence x).2.2
+    have hNx_nonneg : 0 ≤ normSq 1 x := by dsimp [normSq]; positivity
+    have hden_ge1 : 1 ≤ 1 + normSq 1 x := by linarith
+    have hden_pos : 0 < 1 + normSq 1 x := by linarith
+    have hone_step : |1 - normSq 1 (rationalSphereStep x)| ≤ |1 - normSq 1 x| ^ 2 := by
+      rw [hstep, abs_of_nonneg (sq_nonneg _), div_pow]
+      have hnum : (1 - normSq 1 x) ^ 2 = |1 - normSq 1 x| ^ 2 := (sq_abs _).symm
+      rw [hnum]
+      have hden_sq : 1 ≤ (1 + normSq 1 x) ^ 2 := by nlinarith
+      exact div_le_self (sq_nonneg _) hden_sq
+    calc
+      |1 - normSq 1 (rationalSphereStep x)|
+        ≤ |1 - normSq 1 x| ^ 2 := hone_step
+      _ ≤ (|1 - normSq 1 q| ^ (2 ^ k)) ^ 2 :=
+          pow_le_pow_left₀ (abs_nonneg _) ih 2
+      _ = |1 - normSq 1 q| ^ (2 ^ k * 2) := by rw [← pow_mul]
+      _ = |1 - normSq 1 q| ^ (2 ^ (k + 1)) := by rw [pow_succ]
+
 end CoquaternionPhaseGeometry

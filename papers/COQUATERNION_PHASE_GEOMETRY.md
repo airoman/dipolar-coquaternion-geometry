@@ -35,7 +35,7 @@ By combining the phase-modulated algebra $`\mathbb{H}(\mu)`$ with the **Dipolar 
 | 12 | <code>PoincareDodecahedralSpace<wbr>AndPentagonalTwist.lean</code> | `unitS3_group_closure`, `hurwitz_canonical_order_six_and_cyclic_perm`, `pentagonal_half_golden_minimal_poly_and_domain_partition` |
 | 13 | <code>PisotBinetPadovan<wbr>AndSundmanBounce.lean</code> | `det_fibMatrix_pow`, `plasticPoly_enclosure_and_negative_discriminant`, `sundmanBounce_strictly_pos_even_and_hyperbolic` |
 | 14 | <code>AngularFisherMetric<wbr>AndMemoryLyapunov.lean</code> | `four_fisherLift_mul_one_sub_eq_sin_sq`, `hasDerivAt_fisherLift_and_metric_cancellation`, `memory_lyapunov_dissipation_identity` |
-| 15 | <code>DipolarInverseKinematics<wbr>ZeroTrig.lean</code> | `ikAlignRotor_scalar_strictly_pos`, `ikAlignRotor_exact_3d_alignment`, `rationalSphereStep_bounded_and_quadratic_convergence`, `dipolarSoftConeLimit_strictly_bounded` |
+| 15 | <code>DipolarInverseKinematics<wbr>ZeroTrig.lean</code> | `ikAlignRotor_exact_3d_alignment`, `antipodal_rotor_iff_equatorial_and_span_obstruction` (`180°` `iff` & `SO(3)` vanishing law), `rationalSphereStep_iterated_double_exponential` (`2^K` contraction `∀ K : ℕ`) |
 | 16 | <code>CoquaternionPhaseSynthesis.lean</code> | `coquaternion_phase_unification_synthesis` (axioms strictly `[propext, Classical.choice, Quot.sound]`) |
 
 ## 2. Applications in 3D Graphics, Skeletal Animation, Inverse Kinematics, Robotics, Physics & AI

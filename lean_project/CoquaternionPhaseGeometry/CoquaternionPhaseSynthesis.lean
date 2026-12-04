@@ -178,4 +178,20 @@ info: 'CoquaternionPhaseGeometry.coquaternion_phase_unification_synthesis' depen
 #guard_msgs in
 #print axioms coquaternion_phase_unification_synthesis
 
+/--
+info: 'CoquaternionPhaseGeometry.antipodal_rotor_iff_equatorial_and_span_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms antipodal_rotor_iff_equatorial_and_span_obstruction
+
+/--
+info: 'CoquaternionPhaseGeometry.rationalSphereStep_iterated_double_exponential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms rationalSphereStep_iterated_double_exponential
+
 end CoquaternionPhaseGeometry
