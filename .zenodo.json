@@ -1,7 +1,8 @@
 {
   "title": "Dipolar Coquaternion Geometry: Phase-Modulated Algebras H(mu), Universal Clifford Torus Hinge, and Branchless Zero-Trig Rotor Kinematics for 3D, Robotics, Physics, and Geometric AI in Lean 4",
+  "version": "1.1.0",
   "upload_type": "publication",
-  "description": "A 16-module unconditional Lean 4 + Mathlib4 formalization (4,860 Lake jobs, 0 sorry), production GLSL/HLSL/WGSL/CUDA shader headers, and C++17 SIMD benchmarks (3.73x zero-trig 3D IK, 2.38x skeletal skinning) unifying quaternions, planar motions, and Lorentz coquaternions H(mu) around the Clifford Torus hinge T^2 subset S^3.",
+  "description": "A 16-module unconditional Lean 4 + Mathlib4 formalization (6,568 Lake jobs, 0 sorry), production GLSL/HLSL/WGSL/CUDA shader headers, and C++17 SIMD / multi-GPU Vulkan 1.4 benchmarks (1.31x zero-trig 3D IK, 1.33x CPU / 1.82x-1.98x GPU skeletal skinning) unifying quaternions and Lorentz coquaternions H(mu) around T^2 subset S^3, with exact 180-degree antipodal equatorial iff obstruction and 2^K double-exponential S^3 contraction.",
   "creators": [
     {
       "name": "Ramírez Tamayo, Mariano Martín",

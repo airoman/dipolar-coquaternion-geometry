@@ -7,8 +7,8 @@ authors:
     given-names: "Mariano Martín"
     affiliation: "Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)"
     orcid: "https://orcid.org/0009-0005-6194-1845"
-version: "1.0.0"
-date-released: 2026-11-29
+version: "1.1.0"
+date-released: 2026-12-04
 repository-code: "https://github.com/airoman/dipolar-coquaternion-geometry"
 url: "https://github.com/airoman/dipolar-coquaternion-geometry"
 license: Apache-2.0
