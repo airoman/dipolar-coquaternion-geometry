@@ -66,6 +66,10 @@ theorem coquaternion_phase_unification_synthesis
            (sundmanBounce_strictly_pos_even_and_hyperbolic a0 v0 τ ha0).1,
            (rationalSphereStep_bounded_and_quadratic_convergence q).2.2⟩⟩
 
+/-- info: 'CoquaternionPhaseGeometry.PhaseQuat.normSq_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PhaseQuat.normSq_mul
+
 /--
 info: 'CoquaternionPhaseGeometry.cliffordTorus_iff_unitS3_and_coquatNullCone' depends on axioms: [propext,
  Classical.choice,
@@ -73,6 +77,90 @@ info: 'CoquaternionPhaseGeometry.cliffordTorus_iff_unitS3_and_coquatNullCone' de
 -/
 #guard_msgs in
 #print axioms cliffordTorus_iff_unitS3_and_coquatNullCone
+
+/-- info: 'CoquaternionPhaseGeometry.det_toRealMat2_eq_coquat_normSq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms det_toRealMat2_eq_coquat_normSq
+
+/-- info: 'CoquaternionPhaseGeometry.geodesic_jerk_velocity_trichotomy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms geodesic_jerk_velocity_trichotomy
+
+/-- info: 'CoquaternionPhaseGeometry.deformed_lie_structure_constants' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms deformed_lie_structure_constants
+
+/--
+info: 'CoquaternionPhaseGeometry.dipolarPhaseQuatInv_tikhonov_conservation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms dipolarPhaseQuatInv_tikhonov_conservation
+
+/--
+info: 'CoquaternionPhaseGeometry.PhaseOct.splitOctonion_lightCone_on_S7_iff_balanced_S3xS3' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms PhaseOct.splitOctonion_lightCone_on_S7_iff_balanced_S3xS3
+
+/--
+info: 'CoquaternionPhaseGeometry.goldenIcosians_unitS3_and_coquat_pentagonal_shells' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms goldenIcosians_unitS3_and_coquat_pentagonal_shells
+
+/--
+info: 'CoquaternionPhaseGeometry.parametric_hopf_quadratic_identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms parametric_hopf_quadratic_identity
+
+/--
+info: 'CoquaternionPhaseGeometry.dipolarRotorAction_preserves_pure_and_safe_on_lightCone' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms dipolarRotorAction_preserves_pure_and_safe_on_lightCone
+
+/--
+info: 'CoquaternionPhaseGeometry.sl2r_explicit_iwasawa_decomposition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms sl2r_explicit_iwasawa_decomposition
+
+/--
+info: 'CoquaternionPhaseGeometry.pentagonal_half_golden_minimal_poly_and_domain_partition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms pentagonal_half_golden_minimal_poly_and_domain_partition
+
+/--
+info: 'CoquaternionPhaseGeometry.sundmanBounce_strictly_pos_even_and_hyperbolic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms sundmanBounce_strictly_pos_even_and_hyperbolic
+
+/--
+info: 'CoquaternionPhaseGeometry.hasDerivAt_fisherLift_and_metric_cancellation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms hasDerivAt_fisherLift_and_metric_cancellation
 
 /--
 info: 'CoquaternionPhaseGeometry.rationalSphereStep_bounded_and_quadratic_convergence' depends on axioms: [propext,

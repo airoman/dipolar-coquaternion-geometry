@@ -135,10 +135,10 @@ python3 scripts/generate_coquaternion_animations.py
 
 ## 6. Dipolar Geometry Series
 
-- **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(Umbrella Monograph & Computational Kernels)* — Inductive $`2^k`$-D Cayley–Dickson tower, universal $`2^{k+1}`$-D Clifford Hinges, IEEE-754 precision rules, and 20M SIMD branchless benchmarks (8 Lean 4 modules).
+- **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(Umbrella Monograph & Computational Kernels)* — Inductive $`2^k`$-D Cayley–Dickson tower, variational uniqueness & $`k=2\to 3\to 4`$ phase-transition classification, universal $`2^{k+1}`$-D Clifford Hinges, IEEE-754 precision rules, and 20M SIMD branchless benchmarks (**10 Lean 4 modules**; hardware benchmark protocol in [`BENCHMARK_PROTOCOL.md`](https://github.com/airoman/dipolar-geometry/blob/main/docs/BENCHMARK_PROTOCOL.md)).
 - **[`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry)** — 8D–16D Octonionic Phase Algebras $`\mathbb{O}(\mu_1,\mu_2)`$, $`O(8)`$ $`E_8`$ Quantization, Planetary 6DoF Bi-Rotors, and 16D Sedenion Shield (16 Lean 4 modules).
 - **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** (DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) — 16 Lean 4 modules.
-- **[`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry)** (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)) — 8 Lean 4 modules.
+- **[`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry)** (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)) — **9 Lean 4 modules**.
 - **[`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra)** (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811)) — 11 Lean 4 modules.
 - **[`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry)** (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170)) — 42 Lean 4 modules.
 - **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** — Branchless GPU shader library & WebGL2 playground.
