@@ -1,7 +1,7 @@
 # Dipolar Coquaternion Geometry (`dipolar-coquaternion-geometry`)
 
 [![Lean 4 CI](https://github.com/airoman/dipolar-coquaternion-geometry/actions/workflows/lean_ci.yml/badge.svg)](.github/workflows/lean_ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741396.svg)](https://doi.org/10.5281/zenodo.24741396)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741395.svg)](https://doi.org/10.5281/zenodo.24741395)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4-success)](#5-formal-verification-in-lean-4-all-16-modules-0-sorry)
 [![Shaders](https://img.shields.io/badge/GPU_Shaders-GLSL_%7C_HLSL_%7C_WGSL_%7C_CUDA-00b4d8)](#4-production-gpu-shaders--interactive-application-demos)
