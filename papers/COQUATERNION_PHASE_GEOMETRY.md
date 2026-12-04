@@ -52,4 +52,6 @@ By combining the phase-modulated algebra $`\mathbb{H}(\mu)`$ with the **Dipolar 
 4. **Inönü, E. & Wigner, E. P. (1953).** "On the Contraction of Groups and Their Representations." *PNAS*, 39(6), 510–524.
 5. **Coxeter, H. S. M. (1973).** *Regular Polytopes* (3rd ed.). Dover Publications.
 6. **Baez, J. C. (2002).** "The Octonions." *Bull. Amer. Math. Soc.*, 39(2), 145–205.
-7. **Ramírez Tamayo, M. M. (2026).** *Dipolar Regularization of Classical Indeterminacies and Singularities*. Zenodo, DOI: `10.5281/zenodo.24639842`.
+7. **Espíndola, E. & Tang, Y. (2024).** "Geometric tracking on $\mathcal{S}^3$ based on sliding mode control." *Int. J. Robust Nonlinear Control*, 34(14), 9737–9749.
+8. **Espíndola, E. & Tang, Y. (2025).** "Geometric sliding mode control of mechanical systems on Lie groups." *Automatica*, 177, 112346.
+9. **Ramírez Tamayo, M. M. (2026).** *Dipolar Regularization of Classical Indeterminacies and Singularities*. Zenodo, DOI: `10.5281/zenodo.24639842`.
