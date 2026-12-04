@@ -93,7 +93,7 @@ satisfying exact associativity, universal norm multiplicativity $`N_\mu(pq) = N_
 | [`dipolar_coquaternion_kinematics.cuh`](shaders/dipolar_coquaternion_kinematics.cuh) | **CUDA / HIP / C++17** | Header-only `__host__ __device__` robotics, physics & geometric AI kernels |
 | [`01_skeletal_bones_ik_and_skinning.html`](demo/01_skeletal_bones_ik_and_skinning.html) | **HTML5 Interactive Lab** (0 deps) | Live 3-bone robotic arm crossing $`\pm 180^\circ`$ + shaded 3D $`180^\circ`$ forearm mesh twist (LBS vs. Dipolar Skinning) |
 | [`03_branchless_3d_inverse_kinematics_studio.html`](demo/03_branchless_3d_inverse_kinematics_studio.html) | **HTML5 Interactive Lab** (0 deps) | 5-joint 3D Spatial IK Studio (`0 acos`, `0 atan2`, `0 sqrt`, `0 if`) vs. classical broken-angle wraps + live oscilloscope |
-| [`bench_100k_skeletons.cpp`](benchmarks/bench_100k_skeletons.cpp) | **C++17 / OpenMP Benchmark** | 15-trial medians (Ryzen 7 7700X, 16T): **1.91×** vs. SLERP (`806 M/s`, `0.0000°` diff vs. NLERP), **1.31×** 3D IK vs. Melax (`1,063 M/s`, `0 NaN`), **1.33×** iso-functional 4-bone skinning (`791 M/s`) |
+| [`bench_100k_skeletons.cpp`](benchmarks/bench_100k_skeletons.cpp) | **CPU C++17 + Vulkan GPU Benchmarks** | CPU (Ryzen 7 7700X, 16T): **1.91×** vs. SLERP (`806 M/s`), **1.31×** 3D IK vs. Melax (`1,063 M/s`, `0 NaN`), **1.33×** 4-bone skinning (`791 M/s`). Discrete GPU (`RTX 5060 Ti` Vulkan `1.4`): **1.80×** rotor blend (**`295.93 Gblend/s`** vs. SFU SLERP) & **3.24×** light-cone inv (**`662.4 Ginv/s`**) |
 | [`02_physics_ai_shader_and_manifold_lab.html`](demo/02_physics_ai_shader_and_manifold_lab.html) | **HTML5 Interactive Lab** (0 deps) | Live Coquaternion Light-Cone `NaN` vs. Dipolar shader + Non-convex AI Phase-Gearshift optimizer |
 | [`coquaternion_phase_explorer.html`](demo/coquaternion_phase_explorer.html) | **HTML5 Interactive Lab** (0 deps) | Real-time 3D $`\vartheta \in [0^\circ, 180^\circ]`$ Hopf surface & Clifford Torus hinge explorer |
 
@@ -133,12 +133,15 @@ python3 scripts/generate_coquaternion_animations.py
 
 ---
 
-## 6. Dipolar Geometry Series
+## 6. Core Geometric, Kinematic & GPU Series (`0 sorry` in Lean 4)
 
-- **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(Umbrella Monograph & Computational Kernels)* — Inductive $`2^k`$-D Cayley–Dickson tower, variational uniqueness & $`k=2\to 3\to 4`$ phase-transition classification, universal $`2^{k+1}`$-D Clifford Hinges, IEEE-754 precision rules, and 20M SIMD branchless benchmarks (**10 Lean 4 modules**; hardware benchmark protocol in [`BENCHMARK_PROTOCOL.md`](https://github.com/airoman/dipolar-geometry/blob/main/docs/BENCHMARK_PROTOCOL.md)).
-- **[`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry)** — 8D–16D Octonionic Phase Algebras $`\mathbb{O}(\mu_1,\mu_2)`$, $`O(8)`$ $`E_8`$ Quantization, Planetary 6DoF Bi-Rotors, and 16D Sedenion Shield (16 Lean 4 modules).
-- **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** (DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) — 16 Lean 4 modules.
-- **[`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry)** (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)) — **9 Lean 4 modules**.
-- **[`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra)** (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811)) — 11 Lean 4 modules.
-- **[`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry)** (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170)) — 42 Lean 4 modules.
-- **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** — Branchless GPU shader library & WebGL2 playground.
+- **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(Umbrella Monograph, Focused 3D/6DoF Kinematics Paper & Kernels)* — Inductive $`2^k`$-D Cayley–Dickson tower, variational uniqueness & $`k=2\to 3\to 4`$ phase-transition classification, universal $`2^{k+1}`$-D Clifford Hinges, IEEE-754 precision rules, and CPU/Vulkan GPU benchmarks (**10 Lean 4 modules**; full hardware protocol in [`BENCHMARK_PROTOCOL.md`](https://github.com/airoman/dipolar-geometry/blob/main/docs/BENCHMARK_PROTOCOL.md) and focused kinematics paper [`ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf`](https://github.com/airoman/dipolar-geometry/blob/main/papers/ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf)).
+- **[`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry)** — Direct 8D lifting of this library to $`\mathbb{O}(\mu_1,\mu_2)`$, compact planetary 6DoF bi-rotors on $`S^3\times S^3 \subset S^7`$ (`2.47×` CPU, `1.45×` / `297.7 Gpose/s` Vulkan GPU), $`O(8)`$ $`E_8`$ Quantization (`5.24×` CPU, `11.78×` / `12.37 Gvec/s` Vulkan GPU), and 16D Sedenion Shield (`16` Lean 4 modules).
+- **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** — Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute library, WebGL2 playground, and `RTX 5060 Ti` Vulkan `1.4` compute benchmark.
+- **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** (DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) — 1D–2D analytic regularization foundations (`16` Lean 4 modules).
+
+<details>
+<summary><b>Standalone Pure-Mathematics Formalization Appendices in Lean 4</b></summary>
+
+- [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) (DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811), `11` modules) · [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) (DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170), `42` modules) · [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) (DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898), `9` Hilbert/phase modules).
+</details>
