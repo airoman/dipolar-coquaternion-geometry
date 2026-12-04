@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Pure-Python Independent Verifier for Coquaternion Phase Geometry (0 dependencies).
-Corroborates all 8 Lean 4 modules in `CoquaternionPhaseGeometry`:
+Corroborates the core algebraic Lean 4 modules (16 modules total in `CoquaternionPhaseGeometry`):
   1. Phase-modulated quaternion algebra H(mu), mu = cos(theta) = 2*phi - 1
   2. Universal Clifford Torus Hinge N_{cos(theta)}(q) == cos^2(theta/2) = phi
      & S^1-steered coquaternion idempotents e_+(alpha), e_-(alpha)
